@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Malaysian Whisper STT & Document AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
+
+  <!-- Top Navigation Bar -->
+  <header class="border-b border-slate-800/80 bg-slate-900/60 backdrop-blur-md sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+          <i data-lucide="mic-2" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-lg tracking-tight bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">
+              Malaysian Whisper STT & DocAI
+            </h1>
+            <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              mesolitica-base
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">Pengecaman Pertuturan Bahasa Melayu & Penjana Dokumen Pintar</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <a href="/review" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-xs font-medium text-emerald-300 border border-emerald-500/30 transition">
+          <i data-lucide="headphones" class="w-4 h-4"></i>
+          <span>Semak Audio</span>
+        </a>
+
+        <div id="deviceBadge" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-mono text-slate-300 border border-slate-700">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="deviceText">CPU</span>
+        </div>
+
+        <button id="openSettingsBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700 transition">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+          <span>Tetapan AI</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full">
+    
+    <!-- Controls Sub-Header -->
+    <div class="mb-6 flex flex-col gap-3 p-4 rounded-2xl bg-slate-900/40 border border-slate-800/80 backdrop-blur-sm">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-4">
+          <!-- Model Selection -->
+          <div class="flex items-center gap-2">
+            <label class="text-xs font-medium text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+              <i data-lucide="cpu" class="w-3.5 h-3.5 text-indigo-400"></i> Model:
+            </label>
+            <select id="modelSelect" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium">
+              <option value="my-malaysian-whisper-lora" selected>My Fine-Tuned Malaysian Whisper LoRA (Custom CT2 int8)</option>
+              <option value="mesolitica/Malaysian-whisper-large-v3-turbo-v3">Malaysian Whisper Large-v3 Turbo (809M - Paling Tepat & Pantas)</option>
+              <option value="mesolitica/malaysian-whisper-medium">Malaysian Whisper Medium (769M - Seimbang)</option>
+              <option value="mesolitica/malaysian-whisper-small-v2">Malaysian Whisper Small v2 (244M - Ringan & Tepat)</option>
+              <option value="mesolitica/malaysian-whisper-base">Malaysian Whisper Base (74M - Sangat Ringan)</option>
+            </select>
+          </div>
+
+          <!-- Language Selection -->
+          <div class="flex items-center gap-2">
+            <label class="text-xs font-medium text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+              <i data-lucide="languages" class="w-3.5 h-3.5 text-indigo-400"></i> Bahasa:
+            </label>
+            <select id="languageSelect" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="ms" selected>Bahasa Melayu (ms) - Optimum</option>
+              <option value="en">English (en)</option>
+              <option value="auto">Kesan Automatik (Auto)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <label class="flex items-center gap-2 cursor-pointer text-xs text-slate-300 select-none">
+            <input type="checkbox" id="timestampsToggle" checked class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 bg-slate-800 border-slate-700">
+            <span>Cap Masa</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Vocabulary / Initial Prompt Context Input -->
+      <div class="flex items-center gap-2 pt-2 border-t border-slate-800/60">
+        <span class="text-xs text-slate-400 whitespace-nowrap flex items-center gap-1.5 font-medium">
+          <i data-lucide="tag" class="w-3.5 h-3.5 text-amber-400"></i> Glosari / Konteks:
+        </span>
+        <input type="text" id="initialPromptInput" class="w-full bg-slate-950/80 border border-slate-800 focus:border-indigo-500 rounded-lg px-3 py-1 text-xs text-slate-200 placeholder:text-slate-500 focus:outline-none" placeholder="Masukkan nama khas, akronim, atau istilah tempatan (cth: PBAPP, VITSM, Muiz, KKM, la, kan)...">
+        <button type="button" id="saveGlossaryBtn" class="whitespace-nowrap bg-slate-800 hover:bg-indigo-600 text-slate-200 border border-slate-700 rounded-lg px-3 py-1 text-xs font-medium transition cursor-pointer">
+          Simpan Glosari
+        </button>
+      </div>
+    </div>
+
+    <!-- Two Column Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- LEFT COLUMN: AUDIO INPUT & TRANSCRIPTION (5 Cols) -->
+      <section class="lg:col-span-5 flex flex-col gap-6">
+
+        <!-- Audio Source Card -->
+        <div class="bg-slate-900/60 rounded-2xl border border-slate-800 p-5 flex flex-col gap-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <h2 class="font-semibold text-sm text-slate-200 flex items-center gap-2">
+              <i data-lucide="volume-2" class="w-4 h-4 text-indigo-400"></i>
+              Sumber Audio
+            </h2>
+            <div class="flex bg-slate-950 p-1 rounded-xl border border-slate-800" role="tablist">
+              <button id="tabMic" class="tab-btn active px-3 py-1 rounded-lg text-xs font-medium transition flex items-center gap-1.5">
+                <i data-lucide="mic" class="w-3.5 h-3.5"></i> Mikrofon
+              </button>
+              <button id="tabUpload" class="tab-btn px-3 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 transition flex items-center gap-1.5">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i> Fail
+              </button>
+              <button id="tabSample" class="tab-btn px-3 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 transition flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400"></i> Demo
+              </button>
+            </div>
+          </div>
+
+          <!-- MIC PANEL -->
+          <div id="panelMic" class="flex flex-col items-center justify-center py-6 px-4 gap-4">
+            <div class="relative">
+              <button id="recordBtn" class="w-20 h-20 rounded-full bg-slate-800 border-2 border-slate-700 hover:border-red-500/50 flex items-center justify-center text-slate-300 hover:text-red-400 shadow-xl transition-all duration-300">
+                <i data-lucide="mic" class="w-8 h-8"></i>
+              </button>
+              <span id="recordPulse" class="hidden absolute inset-0 rounded-full bg-red-500/20 animate-ping pointer-events-none"></span>
+            </div>
+
+            <div class="text-center">
+              <div id="recordingTimer" class="font-mono text-2xl font-bold text-slate-200">00:00</div>
+              <p id="recordStatus" class="text-xs text-slate-400 mt-1">Tekan butang untuk mula merakam suara</p>
+            </div>
+
+            <!-- Live Canvas Visualizer -->
+            <canvas id="visualizerCanvas" width="360" height="40" class="w-full max-w-xs h-10 rounded-lg bg-slate-950/60 border border-slate-800/80"></canvas>
+
+            <!-- Recorded Audio Player & Clear -->
+            <div id="micAudioContainer" class="hidden w-full flex flex-col gap-2 pt-2 border-t border-slate-800">
+              <audio id="micAudio" controls class="w-full h-9 rounded"></audio>
+              <button id="discardRecordBtn" class="text-[11px] text-red-400 hover:text-red-300 self-end flex items-center gap-1">
+                <i data-lucide="trash-2" class="w-3 h-3"></i> Buang rakaman
+              </button>
+            </div>
+          </div>
+
+          <!-- UPLOAD PANEL -->
+          <div id="panelUpload" class="hidden flex flex-col gap-4">
+            <div id="dropZone" class="border-2 border-dashed border-slate-700 hover:border-indigo-500/60 rounded-xl p-8 flex flex-col items-center justify-center text-center cursor-pointer transition bg-slate-950/30 group">
+              <input type="file" id="audioFileInput" accept="audio/*,video/*,.mp3,.wav,.m4a,.ogg,.aac,.webm,.flac,.mp4" class="hidden">
+              <div class="w-12 h-12 rounded-full bg-slate-800/60 flex items-center justify-center text-slate-400 group-hover:text-indigo-400 group-hover:scale-110 transition mb-3">
+                <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+              </div>
+              <p class="text-sm font-medium text-slate-200">Klik atau seret fail audio ke sini</p>
+              <p class="text-xs text-slate-400 mt-1">MP3, WAV, M4A, OGG, WebM, AAC, FLAC</p>
+            </div>
+
+            <div id="filePreview" class="hidden p-3 rounded-xl bg-slate-950 border border-slate-800 flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2 overflow-hidden">
+                  <i data-lucide="file-audio" class="w-4 h-4 text-indigo-400 flex-shrink-0"></i>
+                  <span id="fileName" class="text-xs font-mono truncate text-slate-300">audio.mp3</span>
+                </div>
+                <span id="fileSize" class="text-[10px] text-slate-500 font-mono">1.2 MB</span>
+              </div>
+              <audio id="uploadAudio" controls class="w-full h-8 rounded"></audio>
+            </div>
+          </div>
+
+          <!-- SAMPLE PANEL -->
+          <div id="panelSample" class="hidden flex flex-col gap-4 p-4 rounded-xl bg-slate-950/40 border border-slate-800/60">
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 flex-shrink-0">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h3 class="text-xs font-semibold text-slate-200">Sampel Rasmi Bahasa Melayu</h3>
+                <p class="text-[11px] text-slate-400 mt-0.5">
+                  Rakaman ucapan persidangan rasmi berkenaan unjuran warga emas di Malaysia (30 saat). Sesuai untuk menguji ketepatan model Malaysian Whisper.
+                </p>
+              </div>
+            </div>
+            <audio id="sampleAudio" controls src="/samples/malaysian_speech_sample.mp3" class="w-full h-8 rounded"></audio>
+          </div>
+
+          <!-- TRANSCRIBE ACTION BUTTON -->
+          <button id="transcribeBtn" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-semibold text-sm shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-2 transition disabled:opacity-50 disabled:cursor-not-allowed">
+            <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+            <span>Mula Transkripsi Audio</span>
+          </button>
+
+          <!-- Loading Progress Indicator -->
+          <div id="transcribingProgress" class="hidden flex flex-col gap-2 p-3 rounded-xl bg-indigo-950/30 border border-indigo-800/30">
+            <div class="flex items-center justify-between text-xs text-indigo-300 font-medium">
+              <span class="flex items-center gap-1.5">
+                <i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i>
+                <span id="transcribeStatusMsg">Memproses pertuturan dengan Malaysian Whisper...</span>
+              </span>
+              <span id="transcribeElapsed" class="font-mono text-[11px]">0.0s</span>
+            </div>
+            <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+              <div id="progressBar" class="bg-gradient-to-r from-indigo-500 to-violet-500 h-full w-0 transition-all duration-300 animate-pulse"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TRANSCRIPT OUTPUT CARD -->
+        <div class="bg-slate-900/60 rounded-2xl border border-slate-800 p-5 flex flex-col gap-3 flex-1">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div class="flex items-center gap-2">
+              <h2 class="font-semibold text-sm text-slate-200 flex items-center gap-2">
+                <i data-lucide="file-text" class="w-4 h-4 text-emerald-400"></i>
+                Hasil Transkripsi
+              </h2>
+              <span id="wordCountBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 font-mono">0 patah perkataan</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="polishBtn" title="Kemas kini tanda baca & ejaan menggunakan AI" class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 text-[11px] font-medium transition disabled:opacity-40" disabled>
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-indigo-400"></i> Baiki Teks
+              </button>
+              <button id="copyTranscriptBtn" title="Salin Transkripsi" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Transcript View Mode Switch (Segments vs Raw Text) -->
+          <div class="flex items-center justify-between text-xs">
+            <div class="flex gap-1 bg-slate-950 p-0.5 rounded-lg border border-slate-800">
+              <button id="viewSegmentsBtn" class="px-2.5 py-1 rounded text-[11px] font-medium bg-slate-800 text-slate-200">Cap Masa</button>
+              <button id="viewRawBtn" class="px-2.5 py-1 rounded text-[11px] font-medium text-slate-400 hover:text-slate-200">Sunting Teks</button>
+            </div>
+            <span id="procStats" class="text-[10px] text-slate-500 font-mono"></span>
+          </div>
+
+          <!-- Segments Container -->
+          <div id="segmentsContainer" class="flex-1 min-h-[220px] max-h-[380px] overflow-y-auto space-y-2 pr-1 custom-scroll text-xs">
+            <div class="h-full flex flex-col items-center justify-center text-slate-500 text-center py-12">
+              <i data-lucide="message-square" class="w-8 h-8 mb-2 opacity-40"></i>
+              <p>Transkripsi akan dipaparkan di sini selepas audio diproses.</p>
+            </div>
+          </div>
+
+          <!-- Editable Raw Text Area (Hidden by default) -->
+          <textarea id="rawTranscriptArea" class="hidden flex-1 min-h-[220px] max-h-[380px] w-full p-3 bg-slate-950 rounded-xl border border-slate-800 text-xs text-slate-200 font-sans focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-none leading-relaxed" placeholder="Anda boleh menyunting transkripsi secara manual di sini..."></textarea>
+
+          <!-- Active Learning: Save Corrected Transcript to LoRA Training Dataset -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-800/80 text-xs">
+            <div class="flex items-center gap-2 text-slate-400">
+              <span class="font-medium text-slate-300">Dataset Latihan LoRA:</span>
+              <span id="datasetStatsBadge" class="px-2 py-0.5 rounded bg-slate-800 text-emerald-400 font-mono text-[11px]">0 klip (0.0 min)</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="saveDatasetBtn" class="px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/40 text-[11px] font-medium transition cursor-pointer">
+                Simpan ke Dataset
+              </button>
+              <a id="exportDatasetLink" href="/api/dataset/export-zip" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] font-medium transition">
+                Eksport .zip (Colab)
+              </a>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- RIGHT COLUMN: AI DOCUMENT & TALKING POINTS STUDIO (7 Cols) -->
+      <section class="lg:col-span-7 flex flex-col gap-6">
+
+        <!-- Generator Settings & Template Selection -->
+        <div class="bg-slate-900/60 rounded-2xl border border-slate-800 p-5 flex flex-col gap-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div>
+              <h2 class="font-semibold text-sm text-slate-200 flex items-center gap-2">
+                <i data-lucide="sparkles" class="w-4 h-4 text-violet-400"></i>
+                Penjana Dokumen & Talking Points AI
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5">Sintesis audio menjadi minit, ringkasan, atau kertas taklimat</p>
+            </div>
+
+            <!-- Provider Badge -->
+            <div id="providerBadge" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-950/40 border border-indigo-800/40 text-xs text-indigo-300 font-medium">
+              <i data-lucide="cpu" class="w-3.5 h-3.5"></i>
+              <span id="providerBadgeText">Built-in Offline</span>
+            </div>
+          </div>
+
+          <!-- Template Cards Grid -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <button class="template-card active flex flex-col items-start p-3 rounded-xl bg-slate-950 border border-indigo-500/50 hover:border-indigo-400 text-left transition" data-template="talking_points">
+              <i data-lucide="list-checks" class="w-4 h-4 text-indigo-400 mb-2"></i>
+              <span class="text-xs font-semibold text-slate-200">Talking Points</span>
+              <span class="text-[10px] text-slate-400 mt-0.5 line-clamp-1">Intisari penting & data</span>
+            </button>
+
+            <button class="template-card flex flex-col items-start p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-slate-700 text-left transition" data-template="meeting_minutes">
+              <i data-lucide="clipboard-list" class="w-4 h-4 text-emerald-400 mb-2"></i>
+              <span class="text-xs font-semibold text-slate-200">Minit Mesyuarat</span>
+              <span class="text-[10px] text-slate-400 mt-0.5 line-clamp-1">Ketetapan & jadual PIC</span>
+            </button>
+
+            <button class="template-card flex flex-col items-start p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-slate-700 text-left transition" data-template="briefing_note">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4 text-amber-400 mb-2"></i>
+              <span class="text-xs font-semibold text-slate-200">Kertas Taklimat</span>
+              <span class="text-[10px] text-slate-400 mt-0.5 line-clamp-1">Dasar & syor eksekutif</span>
+            </button>
+
+            <button class="template-card flex flex-col items-start p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-slate-700 text-left transition" data-template="study_notes">
+              <i data-lucide="graduation-cap" class="w-4 h-4 text-cyan-400 mb-2"></i>
+              <span class="text-xs font-semibold text-slate-200">Nota Temu Bual</span>
+              <span class="text-[10px] text-slate-400 mt-0.5 line-clamp-1">Kajian terperinci & Q&A</span>
+            </button>
+          </div>
+
+          <!-- Custom Prompt Input (Collapsible) -->
+          <div id="customPromptBox" class="hidden flex flex-col gap-2">
+            <label class="text-xs font-medium text-slate-300">Arahan Tersuai (Custom Prompt):</label>
+            <input type="text" id="customPromptInput" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500" placeholder="Cth: Sediakan draf emel rasmi kepada pengarah mengenai keputusan mesyuarat...">
+          </div>
+
+          <!-- Generate Action Button -->
+          <button id="generateDocBtn" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-semibold text-sm shadow-lg shadow-violet-600/20 flex items-center justify-center gap-2 transition disabled:opacity-50 disabled:cursor-not-allowed">
+            <i data-lucide="wand-2" class="w-4 h-4"></i>
+            <span>Jana Dokumen Sekarang</span>
+          </button>
+        </div>
+
+        <!-- GENERATED DOCUMENT PREVIEW & EXPORT CARD -->
+        <div class="bg-slate-900/60 rounded-2xl border border-slate-800 p-5 flex flex-col gap-4 flex-1">
+          <div class="flex flex-wrap items-center justify-between border-b border-slate-800 pb-3 gap-2">
+            <div class="flex items-center gap-2">
+              <h2 class="font-semibold text-sm text-slate-200 flex items-center gap-2">
+                <i data-lucide="file-check-2" class="w-4 h-4 text-emerald-400"></i>
+                Pratonton Dokumen
+              </h2>
+              <span id="docMetaBadge" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 font-mono"></span>
+            </div>
+
+            <!-- EXPORT ACTION BUTTONS -->
+            <div class="flex items-center gap-1.5">
+              <button id="exportDocxBtn" class="export-btn flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/30 text-xs font-medium transition disabled:opacity-40" disabled>
+                <i data-lucide="file" class="w-3.5 h-3.5"></i> Word (.docx)
+              </button>
+              <button id="exportPdfBtn" class="export-btn flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-600/20 hover:bg-red-600/30 text-red-300 border border-red-500/30 text-xs font-medium transition disabled:opacity-40" disabled>
+                <i data-lucide="file-text" class="w-3.5 h-3.5"></i> PDF
+              </button>
+              <button id="exportMdBtn" class="export-btn flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-medium transition disabled:opacity-40" disabled>
+                <i data-lucide="code" class="w-3.5 h-3.5"></i> MD
+              </button>
+              <button id="copyDocBtn" title="Salin Dokumen" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition disabled:opacity-40" disabled>
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Document Render Area -->
+          <div id="docPreviewContainer" class="flex-1 min-h-[380px] max-h-[560px] overflow-y-auto p-5 rounded-xl bg-slate-950 border border-slate-800/80 custom-scroll prose prose-invert prose-indigo max-w-none text-xs leading-relaxed">
+            <div class="h-full flex flex-col items-center justify-center text-slate-500 text-center py-20">
+              <i data-lucide="file-badge" class="w-10 h-10 mb-3 opacity-30 text-indigo-400"></i>
+              <p class="font-medium text-slate-400">Dokumen belum dijana</p>
+              <p class="text-[11px] text-slate-500 mt-1 max-w-xs">
+                Transkripsikan audio di sebelah kiri, kemudian tekan butang "Jana Dokumen Sekarang" untuk merumus minit atau talking points.
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+    </div>
+
+  </main>
+
+  <!-- AI SETTINGS MODAL -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl flex flex-col gap-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="font-bold text-base text-slate-100 flex items-center gap-2">
+          <i data-lucide="sliders" class="w-5 h-5 text-indigo-400"></i>
+          Tetapan Enjin Dokumen AI
+        </h3>
+        <button id="closeSettingsBtn" class="text-slate-400 hover:text-slate-200">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="flex flex-col gap-4 text-xs">
+        <div>
+          <label class="block font-medium text-slate-300 mb-1">Penyedia AI (LLM Provider):</label>
+          <select id="providerSelect" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="offline" selected>Built-in Offline Intelligence (Percuma & Tiada API Key)</option>
+            <option value="gemini">Google Gemini API (Disyorkan untuk hasil terperinci)</option>
+            <option value="ollama">Ollama / Local LLM (Privasi 100% Tempatan)</option>
+            <option value="openai">OpenAI (GPT-4o / GPT-4o-mini)</option>
+          </select>
+        </div>
+
+        <!-- Gemini API Key Container -->
+        <div id="geminiConfig" class="hidden flex flex-col gap-3 p-3 rounded-xl bg-slate-950 border border-slate-800">
+          <div>
+            <label class="block font-medium text-slate-300 mb-1">Google Gemini API Key:</label>
+            <input type="password" id="geminiApiKey" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-200 focus:ring-1 focus:ring-indigo-500 font-mono" placeholder="AIzaSy...">
+            <p class="text-[10px] text-slate-500 mt-1">Kunci disimpan hanya dalam pelayar web anda (localStorage).</p>
+          </div>
+          <div>
+            <label class="block font-medium text-slate-300 mb-1">Model Gemini:</label>
+            <select id="geminiModel" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-slate-200">
+              <option value="gemini-2.5-flash" selected>gemini-2.5-flash (Pantas & Pintar)</option>
+              <option value="gemini-1.5-flash">gemini-1.5-flash</option>
+              <option value="gemini-1.5-pro">gemini-1.5-pro (Analisis Mendalam)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Ollama / OpenAI Config Container -->
+        <div id="customLlmConfig" class="hidden flex flex-col gap-3 p-3 rounded-xl bg-slate-950 border border-slate-800">
+          <div>
+            <label class="block font-medium text-slate-300 mb-1">Base URL Endpoint:</label>
+            <input type="text" id="llmBaseUrl" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-200 font-mono" placeholder="http://localhost:11434/v1">
+          </div>
+          <div>
+            <label class="block font-medium text-slate-300 mb-1">Nama Model:</label>
+            <input type="text" id="llmModelName" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-200 font-mono" placeholder="llama3 / mistral / gpt-4o-mini">
+          </div>
+          <div>
+            <label class="block font-medium text-slate-300 mb-1">API Key (Pilihan untuk Ollama):</label>
+            <input type="password" id="llmApiKey" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-200 font-mono" placeholder="sk-...">
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+        <button id="saveSettingsBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs transition">
+          Simpan Tetapan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-800 text-slate-100 border border-slate-700 shadow-2xl text-xs flex items-center gap-2 transform transition-all duration-300">
+    <i data-lucide="info" class="w-4 h-4 text-indigo-400"></i>
+    <span id="toastMsg">Pemberitahuan</span>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+.env
+
+# Large model weights (too big for GitHub; copy via USB or pull from Hugging Face)
+models/
+
+# Local audio datasets & review queue WAV files
+training_data/
+
+# Generated exports & archives
+exports/
+*.zip
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
