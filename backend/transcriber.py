@@ -500,3 +500,66 @@ class WhisperTranscriber:
             "duration_seconds": round(total_duration, 2),
             "processing_time": round(time.time() - t0, 2),
         }
+
+    def transcribe_pcm_chunk(
+        self,
+        audio_f32: np.ndarray,
+        language: str = "ms",
+        model_id: Optional[str] = None,
+        initial_prompt: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Fast low-latency transcription of an in-memory 16 kHz mono float32 PCM chunk."""
+        target_model = model_id or self.model_id
+        self.load_model(target_model)
+
+        if audio_f32 is None or len(audio_f32) < 4800:
+            return {"text": "", "processing_time": 0.0}
+
+        rms = float(np.sqrt(np.mean(audio_f32.astype(np.float32) ** 2)))
+        if rms < 0.004:
+            return {"text": "", "processing_time": 0.0}
+
+        t0 = time.time()
+        norm = normalize_audio(audio_f32)
+        active_prompt = self._build_initial_prompt(initial_prompt)
+
+        if target_model in self.ct2_cache:
+            fw_model = self.ct2_cache[target_model]
+            lang_arg = None if (not language or language == "auto") else language
+            seg_iter, _ = fw_model.transcribe(
+                norm,
+                language=lang_arg,
+                task="transcribe",
+                beam_size=1,
+                vad_filter=True,
+                vad_parameters={"min_silence_duration_ms": 350, "speech_pad_ms": 200},
+                initial_prompt=active_prompt,
+                condition_on_previous_text=False,
+                no_speech_threshold=0.65,
+            )
+            parts = []
+            for seg in seg_iter:
+                cleaned = clean_repetitions(seg.text)
+                if cleaned:
+                    parts.append(cleaned)
+            return {
+                "text": " ".join(parts).strip(),
+                "processing_time": round(time.time() - t0, 2),
+            }
+
+        # PyTorch fallback
+        processor = self.processors_cache[target_model]
+        model = self.models_cache[target_model]
+        inputs = processor(norm, sampling_rate=16000, return_tensors="pt")
+        feats = inputs.input_features.to(self.torch_device, dtype=self.torch_dtype)
+        gen_kwargs = {"max_new_tokens": 160, "do_sample": False}
+        if language and language != "auto":
+            gen_kwargs["language"] = language
+            gen_kwargs["task"] = "transcribe"
+        with torch.no_grad():
+            pred_ids = model.generate(feats, **gen_kwargs)
+        decoded = processor.batch_decode(pred_ids, skip_special_tokens=True)[0]
+        return {
+            "text": clean_repetitions(decoded),
+            "processing_time": round(time.time() - t0, 2),
+        }

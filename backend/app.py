@@ -1,9 +1,12 @@
+import asyncio
+import json
 import os
 import sys
 import tempfile
 import urllib.parse
 from pathlib import Path
-from fastapi import FastAPI, UploadFile, File, Form, HTTPException, Body
+import numpy as np
+from fastapi import FastAPI, UploadFile, File, Form, HTTPException, Body, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -28,6 +31,7 @@ from backend.dataset_collector import (
     get_dataset_stats,
     get_review_queue,
     save_verified_sample,
+    stash_last_audio,
     submit_review_decision,
 )
 from backend.document_generator import DocumentGenerator, DEFAULT_TEMPLATES
@@ -184,6 +188,165 @@ def review_page():
     if not review_html.exists():
         raise HTTPException(status_code=404, detail="Halaman semakan tidak ditemui.")
     return FileResponse(str(review_html), media_type="text/html; charset=utf-8")
+
+
+@app.websocket("/ws/live")
+async def websocket_live_transcribe(websocket: WebSocket):
+    """Real-time 16 kHz mono Int16 PCM WebSocket dictation endpoint."""
+    await websocket.accept()
+    params = websocket.query_params
+    model_id = params.get("model_id") or DEFAULT_MODEL_ID
+    language = params.get("language") or "ms"
+    initial_prompt = params.get("initial_prompt") or None
+
+    try:
+        await websocket.send_json({"type": "status", "state": "loading", "model_id": model_id})
+        await asyncio.to_thread(transcriber.load_model, model_id)
+        await websocket.send_json({
+            "type": "ready",
+            "model_id": model_id,
+            "engine": transcriber.engine_name,
+        })
+
+        sample_rate = 16000
+        all_chunks: List[np.ndarray] = []
+        active_chunks: List[np.ndarray] = []
+        active_samples = 0
+        utt_start_s = 0.0
+        total_samples = 0
+        trailing_silence_s = 0.0
+        has_speech_in_utt = False
+        last_infer_samples = 0
+        final_segments: List[Dict[str, Any]] = []
+        infer_task: Optional[asyncio.Task] = None
+
+        def _join_full(partial_text: str = "") -> str:
+            parts = [seg["text"] for seg in final_segments if seg.get("text")]
+            if partial_text:
+                parts.append(partial_text)
+            return " ".join(parts).strip()
+
+        async def _run_inference(buf: np.ndarray, finalize: bool, start_s: float, end_s: float):
+            res = await asyncio.to_thread(
+                transcriber.transcribe_pcm_chunk,
+                buf,
+                language,
+                model_id,
+                initial_prompt,
+            )
+            txt = res.get("text", "").strip()
+            if finalize:
+                if txt:
+                    final_segments.append({
+                        "start": round(start_s, 2),
+                        "end": round(end_s, 2),
+                        "text": txt,
+                    })
+                await websocket.send_json({
+                    "type": "final",
+                    "text": txt,
+                    "segments": final_segments,
+                    "full_text": _join_full(),
+                    "processing_time": res.get("processing_time", 0.0),
+                })
+            else:
+                await websocket.send_json({
+                    "type": "partial",
+                    "text": txt,
+                    "segments": final_segments,
+                    "full_text": _join_full(txt),
+                    "processing_time": res.get("processing_time", 0.0),
+                })
+
+        while True:
+            msg = await websocket.receive()
+            if msg["type"] == "websocket.disconnect":
+                break
+
+            if msg.get("text"):
+                try:
+                    ctrl = json.loads(msg["text"])
+                except Exception:
+                    ctrl = {}
+                if ctrl.get("type") == "stop":
+                    if infer_task and not infer_task.done():
+                        await infer_task
+                    if active_samples >= 4800 and has_speech_in_utt:
+                        buf = np.concatenate(active_chunks)
+                        end_s = total_samples / float(sample_rate)
+                        await _run_inference(buf, True, utt_start_s, end_s)
+                    if all_chunks:
+                        full_audio = np.concatenate(all_chunks)
+                        try:
+                            stash_last_audio(full_audio, sample_rate=sample_rate)
+                        except Exception:
+                            pass
+                    await websocket.send_json({
+                        "type": "done",
+                        "text": _join_full(),
+                        "segments": final_segments,
+                        "duration_seconds": round(total_samples / float(sample_rate), 2),
+                    })
+                    break
+                continue
+
+            raw_bytes = msg.get("bytes")
+            if not raw_bytes:
+                continue
+
+            pcm = np.frombuffer(raw_bytes, dtype=np.int16).astype(np.float32) / 32768.0
+            if len(pcm) == 0:
+                continue
+
+            all_chunks.append(pcm)
+            total_samples += len(pcm)
+            chunk_dur = len(pcm) / float(sample_rate)
+            rms = float(np.sqrt(np.mean(pcm ** 2)))
+
+            if rms >= 0.012:
+                if not has_speech_in_utt:
+                    utt_start_s = max(0.0, (total_samples - len(pcm)) / float(sample_rate))
+                has_speech_in_utt = True
+                trailing_silence_s = 0.0
+                active_chunks.append(pcm)
+                active_samples += len(pcm)
+            elif has_speech_in_utt:
+                trailing_silence_s += chunk_dur
+                active_chunks.append(pcm)
+                active_samples += len(pcm)
+
+            if infer_task and infer_task.done():
+                # Propagate any exception cleanly
+                _ = infer_task.exception()
+                infer_task = None
+
+            if has_speech_in_utt and infer_task is None:
+                utt_dur = active_samples / float(sample_rate)
+                should_finalize = (trailing_silence_s >= 0.85 and utt_dur >= 0.8) or (utt_dur >= 10.0)
+                should_partial = (active_samples - last_infer_samples) >= int(sample_rate * 2.0)
+
+                if should_finalize:
+                    buf = np.concatenate(active_chunks)
+                    end_s = total_samples / float(sample_rate)
+                    active_chunks = []
+                    active_samples = 0
+                    last_infer_samples = 0
+                    trailing_silence_s = 0.0
+                    has_speech_in_utt = False
+                    infer_task = asyncio.create_task(_run_inference(buf, True, utt_start_s, end_s))
+                elif should_partial:
+                    buf = np.concatenate(active_chunks)
+                    last_infer_samples = active_samples
+                    end_s = total_samples / float(sample_rate)
+                    infer_task = asyncio.create_task(_run_inference(buf, False, utt_start_s, end_s))
+
+    except WebSocketDisconnect:
+        pass
+    except Exception as exc:
+        try:
+            await websocket.send_json({"type": "error", "detail": str(exc)})
+        except Exception:
+            pass
 
 
 @app.post("/api/transcribe")

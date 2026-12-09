@@ -102,6 +102,7 @@
             </h2>
             <div class="segmented" role="tablist">
               <button id="tabMic" type="button" class="tab-btn active">Mikrofon</button>
+              <button id="tabLive" type="button" class="tab-btn">Live</button>
               <button id="tabUpload" type="button" class="tab-btn">Fail</button>
               <button id="tabSample" type="button" class="tab-btn">Demo</button>
             </div>
@@ -130,6 +131,34 @@
                 Buang rakaman
               </button>
             </div>
+          </div>
+
+          <!-- LIVE STREAMING DICTATION PANEL -->
+          <div id="panelLive" class="hidden live-stage">
+            <div class="live-top-row">
+              <div style="display: inline-flex; align-items: center; gap: 8px;">
+                <span id="liveStatusDot" class="live-dot"></span>
+                <span id="liveStatusText" class="mono" style="font-size: 11px; color: var(--text-muted); text-transform: uppercase;">IDLE</span>
+              </div>
+              <span id="liveTimer" class="mono" style="font-size: 14px; font-weight: 600;">00:00</span>
+            </div>
+
+            <div class="live-meter-track">
+              <div id="liveMeterFill" class="live-meter-fill"></div>
+            </div>
+
+            <div id="liveCaptionBox" class="live-caption-box custom-scroll">
+              <span class="live-placeholder">Tekan "Mula Live" dan bercakap seperti biasa. Teks akan muncul secara langsung setiap jeda.</span>
+            </div>
+
+            <button id="liveToggleBtn" type="button" class="btn btn-primary btn-lg">
+              <i data-lucide="radio" class="icon-sm"></i>
+              <span id="liveToggleLabel">Mula Live Dictation</span>
+            </button>
+
+            <p class="live-hint">
+              Tip CPU: Model <strong>Small v2</strong> atau <strong>Base</strong> memberi respons ~1 saat. Model <strong>LoRA / Large-v3 Turbo</strong> lebih tepat tetapi mengambil masa beberapa saat setiap frasa.
+            </p>
           </div>
 
           <!-- UPLOAD PANEL -->

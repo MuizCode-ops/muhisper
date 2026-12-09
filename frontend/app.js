@@ -184,14 +184,24 @@ saveSettingsBtn.addEventListener("click", () => {
 
 // Tab Switcher
 function initTabs() {
+  const tabLive = document.getElementById("tabLive");
+  const panelLive = document.getElementById("panelLive");
+
   function activateTab(type) {
     currentAudioSource = type;
-    [tabMic, tabUpload, tabSample].forEach(b => b.classList.remove("active"));
-    [panelMic, panelUpload, panelSample].forEach(p => p.classList.add("hidden"));
+    [tabMic, tabLive, tabUpload, tabSample].filter(Boolean).forEach(b => b.classList.remove("active"));
+    [panelMic, panelLive, panelUpload, panelSample].filter(Boolean).forEach(p => p.classList.add("hidden"));
+
+    if (transcribeBtn) {
+      transcribeBtn.classList.toggle("hidden", type === "live");
+    }
 
     if (type === "mic") {
       tabMic.classList.add("active");
       panelMic.classList.remove("hidden");
+    } else if (type === "live" && tabLive && panelLive) {
+      tabLive.classList.add("active");
+      panelLive.classList.remove("hidden");
     } else if (type === "upload") {
       tabUpload.classList.add("active");
       panelUpload.classList.remove("hidden");
@@ -202,6 +212,7 @@ function initTabs() {
   }
 
   tabMic.addEventListener("click", () => activateTab("mic"));
+  if (tabLive) tabLive.addEventListener("click", () => activateTab("live"));
   tabUpload.addEventListener("click", () => activateTab("upload"));
   tabSample.addEventListener("click", () => activateTab("sample"));
 }
@@ -833,6 +844,256 @@ function initExport() {
       saveBtn.textContent = prevText;
     } finally {
       saveBtn.disabled = false;
+    }
+  });
+})();
+
+// Live Streaming Dictation (WebSocket + 16 kHz Int16 PCM)
+(function initLiveDictation() {
+  const toggleBtn = document.getElementById("liveToggleBtn");
+  const toggleLabel = document.getElementById("liveToggleLabel");
+  const statusDot = document.getElementById("liveStatusDot");
+  const statusText = document.getElementById("liveStatusText");
+  const timerEl = document.getElementById("liveTimer");
+  const meterFill = document.getElementById("liveMeterFill");
+  const captionBox = document.getElementById("liveCaptionBox");
+  if (!toggleBtn || !captionBox) return;
+
+  let ws = null;
+  let audioCtx = null;
+  let mediaStream = null;
+  let processorNode = null;
+  let sourceNode = null;
+  let timerInterval = null;
+  let startTimeMs = 0;
+  let isLive = false;
+  let finalizedText = "";
+
+  function setStatus(state, label) {
+    statusDot.className = "live-dot" + (state === "live" ? " is-live" : state === "loading" ? " is-loading" : "");
+    statusText.textContent = label;
+  }
+
+  function renderLiveCaptions(finalText, partialText) {
+    captionBox.innerHTML = "";
+    if (!finalText && !partialText) {
+      const span = document.createElement("span");
+      span.className = "live-placeholder";
+      span.textContent = "Mendengar... bercakap seperti biasa.";
+      captionBox.appendChild(span);
+      return;
+    }
+    if (finalText) {
+      const fin = document.createElement("span");
+      fin.textContent = finalText + (partialText ? " " : "");
+      captionBox.appendChild(fin);
+    }
+    if (partialText) {
+      const part = document.createElement("span");
+      part.className = "live-partial";
+      part.textContent = partialText;
+      captionBox.appendChild(part);
+    }
+    captionBox.scrollTop = captionBox.scrollHeight;
+  }
+
+  function downsampleToInt16(float32Buf, inputRate, targetRate = 16000) {
+    if (inputRate === targetRate) {
+      const out = new Int16Array(float32Buf.length);
+      for (let i = 0; i < float32Buf.length; i++) {
+        const s = Math.max(-1, Math.min(1, float32Buf[i]));
+        out[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+      }
+      return out;
+    }
+    const ratio = inputRate / targetRate;
+    const newLen = Math.floor(float32Buf.length / ratio);
+    const out = new Int16Array(newLen);
+    for (let i = 0; i < newLen; i++) {
+      const pos = i * ratio;
+      const idx = Math.floor(pos);
+      const frac = pos - idx;
+      const s0 = float32Buf[idx] || 0;
+      const s1 = float32Buf[idx + 1] !== undefined ? float32Buf[idx + 1] : s0;
+      const sample = Math.max(-1, Math.min(1, s0 + (s1 - s0) * frac));
+      out[i] = sample < 0 ? sample * 0x8000 : sample * 0x7fff;
+    }
+    return out;
+  }
+
+  function cleanupAudio() {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    if (processorNode) {
+      try { processorNode.disconnect(); } catch {}
+      processorNode = null;
+    }
+    if (sourceNode) {
+      try { sourceNode.disconnect(); } catch {}
+      sourceNode = null;
+    }
+    if (audioCtx) {
+      try { audioCtx.close(); } catch {}
+      audioCtx = null;
+    }
+    if (mediaStream) {
+      mediaStream.getTracks().forEach((t) => t.stop());
+      mediaStream = null;
+    }
+    if (meterFill) meterFill.style.width = "0%";
+  }
+
+  function resetButtonToIdle() {
+    isLive = false;
+    toggleBtn.disabled = false;
+    toggleBtn.classList.remove("btn-record-stop");
+    toggleLabel.textContent = "Mula Live Dictation";
+    setStatus("idle", "IDLE");
+  }
+
+  async function startLive() {
+    if (isLive) return;
+    isLive = true;
+    finalizedText = "";
+    toggleBtn.disabled = true;
+    toggleLabel.textContent = "Menyambung...";
+    setStatus("loading", "LOADING MODEL");
+
+    try {
+      mediaStream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          channelCount: 1,
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+        },
+      });
+    } catch (err) {
+      alert("Gagal mengakses mikrofon. Sila benarkan kebenaran mikrofon pada pelayar web anda.");
+      resetButtonToIdle();
+      return;
+    }
+
+    const proto = window.location.protocol === "https:" ? "wss" : "ws";
+    const qs = new URLSearchParams({
+      model_id: modelSelect ? modelSelect.value : "",
+      language: languageSelect ? languageSelect.value : "ms",
+      initial_prompt: initialPromptInput ? initialPromptInput.value.trim() : "",
+    });
+    ws = new WebSocket(`${proto}://${window.location.host}/ws/live?${qs.toString()}`);
+    ws.binaryType = "arraybuffer";
+
+    ws.onmessage = (event) => {
+      let data;
+      try { data = JSON.parse(event.data); } catch { return; }
+
+      if (data.type === "ready") {
+        setStatus("live", "LISTENING");
+        toggleBtn.disabled = false;
+        toggleBtn.classList.add("btn-record-stop");
+        toggleLabel.textContent = "Henti Live Dictation";
+        renderLiveCaptions("", "");
+
+        startTimeMs = Date.now();
+        timerEl.textContent = "00:00";
+        timerInterval = setInterval(() => {
+          const sec = Math.floor((Date.now() - startTimeMs) / 1000);
+          const m = String(Math.floor(sec / 60)).padStart(2, "0");
+          const s = String(sec % 60).padStart(2, "0");
+          timerEl.textContent = `${m}:${s}`;
+        }, 500);
+
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        sourceNode = audioCtx.createMediaStreamSource(mediaStream);
+        processorNode = audioCtx.createScriptProcessor(4096, 1, 1);
+        processorNode.onaudioprocess = (ev) => {
+          if (!ws || ws.readyState !== WebSocket.OPEN) return;
+          const input = ev.inputBuffer.getChannelData(0);
+          let sum = 0;
+          for (let i = 0; i < input.length; i++) sum += input[i] * input[i];
+          const rms = Math.sqrt(sum / input.length);
+          const pct = Math.min(100, Math.round(rms * 420));
+          if (meterFill) meterFill.style.width = `${pct}%`;
+
+          const pcm16 = downsampleToInt16(input, audioCtx.sampleRate, 16000);
+          ws.send(pcm16.buffer);
+        };
+        sourceNode.connect(processorNode);
+        processorNode.connect(audioCtx.destination);
+      } else if (data.type === "partial") {
+        const full = data.full_text || "";
+        renderLiveCaptions(finalizedText, data.text || "");
+        currentTranscript = full;
+        if (rawTranscriptArea) rawTranscriptArea.value = full;
+        updateWordCount(full);
+      } else if (data.type === "final") {
+        finalizedText = data.full_text || finalizedText;
+        renderLiveCaptions(finalizedText, "");
+        currentTranscript = finalizedText;
+        if (rawTranscriptArea) rawTranscriptArea.value = finalizedText;
+        updateWordCount(finalizedText);
+        if (Array.isArray(data.segments) && data.segments.length > 0 && typeof renderTranscription === "function") {
+          renderTranscription({
+            text: finalizedText,
+            segments: data.segments,
+            duration_seconds: data.segments[data.segments.length - 1].end || 0,
+            processing_time: data.processing_time || 0,
+          });
+        }
+      } else if (data.type === "done") {
+        const finalAll = data.text || finalizedText;
+        renderLiveCaptions(finalAll, "");
+        if (finalAll && typeof renderTranscription === "function") {
+          renderTranscription({
+            text: finalAll,
+            segments: data.segments || [],
+            duration_seconds: data.duration_seconds || 0,
+            processing_time: 0,
+          });
+          if (polishBtn) polishBtn.disabled = false;
+          showToast("Live dictation selesai! Audio sedia untuk disimpan ke Dataset LoRA.");
+        }
+        cleanupAudio();
+        resetButtonToIdle();
+      } else if (data.type === "error") {
+        showToast(`Ralat Live: ${data.detail || "Gagal memproses audio"}`);
+        cleanupAudio();
+        resetButtonToIdle();
+      }
+    };
+
+    ws.onerror = () => {
+      showToast("Sambungan WebSocket Live terputus.");
+      cleanupAudio();
+      resetButtonToIdle();
+    };
+
+    ws.onclose = () => {
+      if (isLive) {
+        cleanupAudio();
+        resetButtonToIdle();
+      }
+    };
+  }
+
+  function stopLive() {
+    if (!isLive) return;
+    toggleBtn.disabled = true;
+    toggleLabel.textContent = "Menyudahkan...";
+    setStatus("loading", "FINALIZING");
+    cleanupAudio();
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify({ type: "stop" }));
+    } else {
+      resetButtonToIdle();
+    }
+  }
+
+  toggleBtn.addEventListener("click", () => {
+    if (isLive) {
+      stopLive();
+    } else {
+      startLive();
     }
   });
 })();
