@@ -1,103 +1,91 @@
-# 🎙️ Malaysian Whisper Speech-to-Text & Document AI
+# Muhisper
 
-A high-performance Speech-to-Text (STT) and AI Document/Talking Points Generator fine-tuned specifically for Malaysian speech (Bahasa Melayu, Manglish, Malaysian English, and local accents) powered by **[mesolitica/malaysian-whisper-base](https://huggingface.co/mesolitica/malaysian-whisper-base)**.
+Offline Malaysian Malay & Manglish Speech-to-Text studio powered by **`faster-whisper` (CTranslate2 `int8`)**, custom **LoRA fine-tuning**, an interactive **Audio Review Studio**, and an offline/API **Document & Talking Points Generator**.
 
----
+## Key Features
 
-## 🌟 Ciri-Ciri Utama (Key Features)
+### 1. Local Malaysian Speech-to-Text (`faster-whisper` + CTranslate2 `int8`)
+- Runs **100% locally** on CPU or CUDA GPU with automatic one-time CTranslate2 `int8` conversion, Silero VAD filtering (`vad_filter=True`), and beam search (`beam_size=5`).
+- Supports custom fine-tuned LoRA models (`models/ct2/my-malaysian-whisper-lora/`) alongside Mesolitica Malaysian Whisper checkpoints:
+  - `mesolitica/Malaysian-whisper-large-v3-turbo-v3` (809M)
+  - `mesolitica/malaysian-whisper-medium` (769M)
+  - `mesolitica/malaysian-whisper-small-v2` (244M)
+  - `mesolitica/malaysian-whisper-base` (74M)
+- Persistent **Glosari / Konteks** (`glossary.json`) injected into Whisper's `initial_prompt` for local names, acronyms, and Malay/Manglish spelling.
 
-### 1. 🗣️ Pengecaman Pertuturan Tempatan (Malaysian STT)
-- Dikuasakan oleh model `mesolitica/malaysian-whisper-base` dari Mesolitica.
-- Menyokong Bahasa Melayu piawai, dialek tempatan, dan bahasa rojak / Manglish.
-- Menjana transkripsi lengkap beserta **Cap Masa (Timestamps)** dan teks boleh sunting (*editable text editor*).
-- Menyokong fail audio panjang melalui pembahagian pintar (*audio chunking*).
+### 2. Audio Review Studio (`/review`)
+- Built-in Listen & Review workspace at `http://localhost:8000/review` with interactive Web Audio waveform scrubbing, playback speed controls (`0.85x / 1.0x / 1.25x`), keyboard shortcuts (`Space`, `Ctrl+Enter`, `Alt+S`, `Ctrl+Z`), and atomic Undo.
+- Pulls Malaysian speech batches from Hugging Face (`mesolitica/malaya-speech-malay-stt`) via `scripts/prepare_review_queue.py` or the **Fetch +20 Clips** button.
+- Saves verified clips into `training_data/metadata.csv` + 16 kHz mono WAV files and exports a Colab-ready `.zip` in one click.
 
-### 2. 🎙️ Pelbagai Mod Input Audio
-- **Mikrofon Langsung (Live Recording)**: Rakam terus dari pelayar web anda dengan visualizer audio masa-nyata.
-- **Muat Naik Fail (File Upload)**: Menyokong format MP3, WAV, M4A, OGG, AAC, WebM, FLAC, dan MP4.
-- **Sampel Ujian Terbina (Demo)**: Uji sistem serta-merta dengan satu klik menggunakan audio persidangan rasmi Malaysia.
+### 3. Google Colab LoRA Fine-Tuning Pipeline
+- Ready-to-run notebook at `training/finetune_malaysian_whisper_lora.ipynb` for free T4 GPU fine-tuning.
+- Measures **Baseline WER vs. Fine-Tuned WER** on an unseen test split, merges LoRA weights, converts to CTranslate2 `int8`, and downloads `my-malaysian-whisper-ct2.zip`.
+- Extract into `models/ct2/my-malaysian-whisper-lora/` and Muhisper automatically selects it as the default model.
 
-### 3. 🤖 Penjana Dokumen & Talking Points Pintar
-Tukarkan audio yang ditranskripsi kepada format dokumen profesional:
-- 📌 **Key Talking Points & Executive Summary**: Intisari utama, analisis angka & unjuran, fakta penting.
-- 📋 **Minit Mesyuarat (Formal Meeting Minutes)**: Perutusan, ketetapan mesyuarat, dan Jadual Tindakan (*Action Items Matrix with PIC & Deadlines*).
-- 📑 **Kertas / Nota Taklimat (Briefing Note)**: Latar belakang, status terkini, implikasi dasar, dan syor eksekutif.
-- 🎓 **Nota Temu Bual & Kajian (Study Notes)**: Pecahan topik, istilah penting, dan soalan susulan.
-- ✍️ **Arahan Tersuai (Custom Prompt)**: Hasilkan draf emel, kenyataan media, atau terjemahan mengikut kehendak anda.
-
-### 4. 🧠 Fleksibiliti Enjin AI (AI Providers)
-- **Built-in Offline Intelligence**: 100% percuma, berfungsi tanpa internet, dan tidak memerlukan sebarang API key.
-- **Google Gemini API**: Menggunakan model `gemini-2.5-flash` / `gemini-1.5-flash` untuk ringkasan paling mendalam dan sintesis bahasa semula jadi.
-- **Local Ollama / OpenAI**: Boleh disambungkan ke LLM tempatan (cth. Llama 3, Mistral, Qwen) pada `http://localhost:11434/v1` bagi memastikan kerahsiaan data 100%.
-
-### 5. 📥 Eksport 1-Klik (Document Export)
-- 📄 **Microsoft Word (`.docx`)**: Susun atur kemas dengan tajuk rasmi, jadual berformat, dan lampiran transkripsi.
-- 📕 **Adobe PDF (`.pdf`)**: Fail PDF profesional yang sedia untuk diedarkan.
-- 📝 **Markdown (`.md`)** & 📃 **Teks Biasa (`.txt`)**.
+### 4. Document AI & 1-Click Export
+- Converts transcripts into **Talking Points**, **Meeting Minutes**, **Briefing Notes**, **Study Notes**, or **Custom Prompts** using Built-in Offline mode, Google Gemini API, or local Ollama/OpenAI-compatible endpoints.
+- Exports directly to `.docx`, `.pdf`, `.md`, and `.txt`.
 
 ---
 
-## 🚀 Cara Menjalankan Aplikasi (Quick Start)
+## Quick Start
 
-### Pilihan 1: Klik Dua Kali Fail Pelancar (Windows)
-Cukup klik dua kali fail **`run.bat`** (atau jalankan `run.ps1` dalam PowerShell).
-Pelayan web akan bermula secara automatik dan membuka pelayar web anda di:
-👉 **`http://localhost:8000`**
-
-### Pilihan 2: Melalui Terminal / Command Line
 ```powershell
-# Jalankan pelayan Web App
+git clone https://github.com/MuizCode-ops/muhisper.git
+cd muhisper
+pip install -r requirements.txt
 python cli.py serve --port 8000
 ```
-Buka pelayar web anda di `http://localhost:8000`.
 
----
+Then open:
+- **Muhisper STT & DocAI:** `http://localhost:8000`
+- **Audio Review Studio:** `http://localhost:8000/review`
 
-## 💻 Penggunaan Terminal (CLI Batch Processing)
+*(On Windows, you can also double-click `run.bat` after installing requirements.)*
 
-Anda juga boleh menggunakan CLI untuk memproses audio tanpa perlu membuka pelayar web:
-
+### Optional: Pre-fetch Malaysian Audio Clips for Review
 ```powershell
-# Transkripsi audio dan jana Talking Points
+python scripts/prepare_review_queue.py --count 40
+```
+
+### CLI Batch Processing
+```powershell
+# Transcribe and generate Talking Points
 python cli.py process "samples\malaysian_speech_sample.mp3" --template talking_points
 
-# Transkripsi dan eksport terus ke Word (.docx) & PDF (.pdf)
-python cli.py process "rekod_mesyuarat.mp3" --template meeting_minutes --export-docx "minit.docx" --export-pdf "minit.pdf"
-
-# Menggunakan Google Gemini API untuk analisis mendalam
-$env:GEMINI_API_KEY="kunci_api_anda"
-python cli.py process "ucapan.mp3" --provider gemini --template briefing_note --export-docx "taklimat.docx"
+# Transcribe and export directly to Word (.docx) and PDF (.pdf)
+python cli.py process "meeting.mp3" --template meeting_minutes --export-docx "minutes.docx" --export-pdf "minutes.pdf"
 ```
 
 ---
 
-## 📁 Struktur Direktori Projek
+## Project Structure
 
 ```text
-STT/
+muhisper/
 ├── backend/
-│   ├── app.py                # FastAPI web server & endpoints
-│   ├── transcriber.py        # Enjin STT mesolitica/malaysian-whisper-base
-│   ├── document_generator.py # Enjin perumus Minit, Talking Points & Taklimat
-│   └── exporter.py           # Penjana dokumen Word (.docx), PDF, MD, TXT
+│   ├── app.py                  # FastAPI server, STT, glossary, dataset & review endpoints
+│   ├── transcriber.py          # faster-whisper CT2 int8 engine + PyTorch fallback
+│   ├── dataset_collector.py    # Review queue, WAV conversion, metadata.csv & zip export
+│   ├── document_generator.py   # Offline / Gemini / Ollama document generator
+│   └── exporter.py             # DOCX, PDF, Markdown, and TXT exporters
 ├── frontend/
-│   ├── index.html            # Antara muka web responsif
-│   ├── app.js                # Logik rakaman mikrofon, UI & API integration
-│   └── style.css             # Reka bentuk moden Tailwind & Glassmorphism
+│   ├── index.html              # Main Muhisper STT & DocAI interface
+│   ├── review.html             # Audio Review Studio UI
+│   ├── app.js                  # Mic recording, transcription, glossary & dataset controls
+│   └── style.css               # UI styles
+├── scripts/
+│   └── prepare_review_queue.py # Downloads Malaysian speech batches for /review
+├── training/
+│   └── finetune_malaysian_whisper_lora.ipynb # Colab T4 LoRA training & CT2 export notebook
 ├── samples/
-│   └── malaysian_speech_sample.mp3 # Sampel audio rasmi Bahasa Melayu
-├── exports/                  # Folder dokumen yang telah dieksport
-├── cli.py                    # Antara muka arahan terminal (CLI)
-├── run.bat                   # Pelancar 1-klik untuk Windows
-├── run.ps1                   # Skrip pelancar PowerShell
-├── requirements.txt          # Senarai kebergantungan Python
-└── README.md                 # Dokumentasi sistem
+│   └── malaysian_speech_sample.mp3
+├── cli.py                      # Server & batch CLI
+├── run.bat / run.ps1           # Windows launchers
+└── requirements.txt
 ```
 
----
-
-## 🔒 Privasi & Keselamatan Data
-
-- Model pertuturan `mesolitica/malaysian-whisper-base` dimuat turun dan dijalankan **100% pada komputer tempatan anda**. Audio anda tidak dihantar ke mana-mana pelayan pihak ketiga untuk transkripsi.
-- Mod penjanaan dokumen lalai (*Built-in Offline*) memproses teks secara setempat pada komputer anda tanpa sambungan luar.
-
+## Privacy
+- All speech-to-text inference runs **100% locally** on your machine. Audio is never sent to external servers for transcription.
+- Model weights (`models/`) and local voice datasets (`training_data/`) are ignored by Git so private recordings never leave your computer.

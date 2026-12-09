@@ -34,9 +34,9 @@ from backend.document_generator import DocumentGenerator, DEFAULT_TEMPLATES
 from backend.exporter import DocumentExporter
 
 app = FastAPI(
-    title="Malaysian Speech-to-Text & Document AI",
-    description="Speech-to-Text with mesolitica/malaysian-whisper-base and AI Document/Talking Points Generator",
-    version="1.0.0"
+    title="Muhisper - Malaysian Speech-to-Text & Document AI",
+    description="Offline Malaysian Malay & Manglish Speech-to-Text with faster-whisper CTranslate2 int8, custom LoRA fine-tuning, and Document AI",
+    version="1.1.0"
 )
 
 # CORS middleware
