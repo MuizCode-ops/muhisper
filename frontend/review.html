@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Studio Semakan Audio | Muhisper</title>
+  <title>Semak Audio | Muhisper</title>
   <script>
     (function () {
       try {
@@ -14,60 +14,64 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #f5f4f0;
+      --bg: #fbfaf8;
       --surface: #ffffff;
-      --surface-2: #efede8;
-      --border: #e4e2dc;
-      --border-strong: #cfccc4;
-      --text: #111315;
-      --text-muted: #4b525c;
-      --text-dim: #5c6470;
-      --primary-bg: #111315;
+      --surface-2: #f3f1ec;
+      --surface-3: #e8e5de;
+      --border: #eae7e0;
+      --border-strong: #d5d1c8;
+      --text: #141517;
+      --text-muted: #555b66;
+      --text-dim: #666d79;
+      --primary-bg: #141517;
       --primary-text: #ffffff;
-      --primary-hover: #272b30;
+      --primary-hover: #2c2f35;
       --accent: #0f766e;
-      --accent-hover: #115e59;
-      --accent-soft: rgba(15, 118, 110, 0.1);
+      --accent-soft: rgba(15, 118, 110, 0.09);
       --amber: #b45309;
       --amber-soft: rgba(180, 83, 9, 0.11);
       --record: #dc2626;
       --focus: #0f766e;
-      --shadow-card: 0 1px 2px rgba(17, 19, 21, 0.04), 0 8px 24px -12px rgba(17, 19, 21, 0.08);
-      --shadow-lift: 0 2px 6px rgba(17, 19, 21, 0.06), 0 14px 28px -12px rgba(17, 19, 21, 0.12);
-      --wave-bg: #f5f4f0;
-      --wave-idle: #cfccc4;
+      --shadow-card: 0 1px 2px rgba(20, 21, 23, 0.03), 0 12px 36px -16px rgba(20, 21, 23, 0.08);
+      --shadow-lift: 0 6px 18px rgba(20, 21, 23, 0.08), 0 22px 44px -18px rgba(20, 21, 23, 0.14);
+      --shadow-pill: 0 1px 3px rgba(20, 21, 23, 0.09);
+      --wave-idle: #d5d1c8;
       --wave-played: #0f766e;
+      --check-fill: #141517;
+      --check-ink: #ffffff;
       --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     [data-theme="dark"] {
-      --bg: #0d0f12;
-      --surface: #14171c;
-      --surface-2: #1c2028;
-      --border: #262c36;
-      --border-strong: #37404f;
+      --bg: #0e0f12;
+      --surface: #15171c;
+      --surface-2: #1e2128;
+      --surface-3: #282c35;
+      --border: #252932;
+      --border-strong: #383e4b;
       --text: #f3f4f6;
-      --text-muted: #a1a9b8;
-      --text-dim: #8c96a8;
+      --text-muted: #a3aab8;
+      --text-dim: #8f97a6;
       --primary-bg: #f3f4f6;
-      --primary-text: #111315;
+      --primary-text: #141517;
       --primary-hover: #e5e7eb;
-      --accent: #14b8a6;
-      --accent-hover: #0d9488;
-      --accent-soft: rgba(20, 184, 166, 0.14);
+      --accent: #2dd4bf;
+      --accent-soft: rgba(45, 212, 191, 0.12);
       --amber: #fbbf24;
       --amber-soft: rgba(245, 158, 11, 0.14);
       --record: #f43f5e;
       --focus: #2dd4bf;
-      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 28px -14px rgba(0, 0, 0, 0.6);
-      --shadow-lift: 0 4px 12px rgba(0, 0, 0, 0.45), 0 18px 34px -14px rgba(0, 0, 0, 0.7);
-      --wave-bg: #0d0f12;
-      --wave-idle: #37404f;
-      --wave-played: #14b8a6;
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 14px 40px -20px rgba(0, 0, 0, 0.7);
+      --shadow-lift: 0 8px 24px rgba(0, 0, 0, 0.5), 0 24px 48px -20px rgba(0, 0, 0, 0.8);
+      --shadow-pill: 0 1px 3px rgba(0, 0, 0, 0.5);
+      --wave-idle: #383e4b;
+      --wave-played: #2dd4bf;
+      --check-fill: #f3f4f6;
+      --check-ink: #141517;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -81,12 +85,10 @@
       flex-direction: column;
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
+      transition: background-color 240ms var(--ease-out), color 240ms var(--ease-out);
     }
 
-    :focus-visible {
-      outline: 2px solid var(--focus);
-      outline-offset: 2px;
-    }
+    :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
@@ -97,194 +99,229 @@
 
     .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
 
-    /* Header */
-    header {
-      border-bottom: 1px solid var(--border);
-      background: var(--surface);
-      position: sticky;
-      top: 0;
-      z-index: 30;
+    /* Borderless Minimalist Header */
+    .site-header {
+      width: 100%;
+      padding: 6px 0;
     }
 
     .header-inner {
-      max-width: 1320px;
+      max-width: 1060px;
       margin: 0 auto;
-      padding: 10px 20px;
+      padding: 0 24px;
+      height: 58px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 16px;
       flex-wrap: wrap;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
     }
 
     .brand-mark {
-      width: 32px;
-      height: 32px;
+      width: 28px;
+      height: 28px;
       border-radius: 8px;
       background: var(--primary-bg);
       color: var(--primary-text);
       font-family: 'IBM Plex Mono', monospace;
-      font-weight: 700;
-      font-size: 15px;
+      font-weight: 600;
+      font-size: 13.5px;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      text-decoration: none;
-      transition: transform 220ms var(--spring);
     }
-    .brand-mark:hover { transform: rotate(-4deg) scale(1.05); }
 
-    .back-link {
-      color: var(--text-muted);
-      text-decoration: none;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 7px 11px;
-      border-radius: 7px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      transition: border-color 120ms ease, color 120ms ease;
-    }
-    .back-link:hover { color: var(--text); border-color: var(--border-strong); }
-
-    h1.brand-title {
-      font-size: 16px;
+    .brand-name {
+      font-size: 15.5px;
       font-weight: 700;
       letter-spacing: -0.02em;
-      line-height: 1.2;
     }
-    .brand-sub {
-      font-size: 12px;
+
+    .crumb-sep {
+      color: var(--border-strong);
+      font-size: 14px;
+    }
+
+    .crumb-current {
+      font-size: 13.5px;
+      font-weight: 500;
       color: var(--text-muted);
     }
 
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
-    .stat-pill {
+    .quiet-stats {
+      font-size: 12px;
+      color: var(--text-dim);
       display: inline-flex;
       align-items: center;
+      gap: 6px;
       flex-wrap: wrap;
-      gap: 8px;
-      padding: 6px 12px;
-      border-radius: 7px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      font-size: 11px;
-      color: var(--text-muted);
     }
-    .stat-pill strong {
+    .quiet-stats strong {
       color: var(--text);
       font-weight: 600;
+      display: inline-block;
     }
 
-    .dataset-select {
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 7px 10px;
-      font-family: inherit;
-      font-size: 12px;
-      cursor: pointer;
-      max-width: 100%;
-    }
-
+    /* Buttons */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 7px;
-      padding: 7px 13px;
-      border-radius: 7px;
+      padding: 7px 14px;
+      border-radius: 9px;
       font-family: inherit;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       border: 1px solid transparent;
       text-decoration: none;
-      transition: background-color 120ms ease, border-color 120ms ease, opacity 120ms ease;
+      white-space: nowrap;
+      transition: transform 160ms var(--spring), background-color 140ms ease, border-color 140ms ease, color 140ms ease, opacity 140ms ease;
     }
-    .btn:disabled, .btn.disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
+    .btn:active:not(:disabled):not(.disabled) { transform: scale(0.97); }
+    .btn:disabled, .btn.disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-pill { border-radius: 999px; padding: 8px 16px; }
 
-    .btn-primary {
-      background: var(--primary-bg);
-      color: var(--primary-text);
-      box-shadow: 0 1px 2px rgba(17, 19, 21, 0.14);
-    }
-    .btn-primary:hover:not(:disabled):not(.disabled) {
-      background: var(--primary-hover);
-      transform: translateY(-1px);
-    }
-    .btn:active:not(:disabled):not(.disabled) {
-      transform: scale(0.97);
-    }
+    .btn-primary { background: var(--primary-bg); color: var(--primary-text); }
+    .btn-primary:hover:not(:disabled):not(.disabled) { background: var(--primary-hover); }
 
-    .btn-secondary {
-      background: var(--surface-2);
-      color: var(--text);
-      border-color: var(--border);
-    }
-    .btn-secondary:hover:not(:disabled) { border-color: var(--border-strong); background: var(--surface); transform: translateY(-1px); }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+    .btn-secondary:hover:not(:disabled) { background: var(--surface-3); border-color: var(--border-strong); }
 
-    .btn-ghost {
+    .btn-quiet {
       background: transparent;
       color: var(--text-muted);
-      border-color: var(--border);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 9px;
+      border-radius: 8px;
     }
-    .btn-ghost:hover:not(:disabled) { color: var(--text); border-color: var(--border-strong); }
+    .btn-quiet:hover:not(:disabled) { background: var(--surface-2); color: var(--text); }
 
-    /* Progress bar */
+    .btn-icon {
+      padding: 6px;
+      min-width: 34px;
+      min-height: 34px;
+      border-radius: 8px;
+    }
+
+    /* Editorial Hero Strip */
+    .studio-shell {
+      max-width: 1060px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 24px 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      flex: 1;
+    }
+
+    .hero-strip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 16px;
+      padding-top: 4px;
+    }
+
+    .hero-title {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: clamp(2rem, 4.2vw, 2.75rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.08;
+      color: var(--text);
+    }
+    .hero-title em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .hero-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      max-width: 100%;
+    }
+
+    .pill-select {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      max-width: 100%;
+      box-shadow: 0 1px 2px rgba(20, 21, 23, 0.03);
+      transition: border-color 140ms ease;
+    }
+    .pill-select:hover { border-color: var(--border-strong); }
+
+    /* Spacious Two-Pane Editorial Studio */
+    .review-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .studio-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      min-width: 0;
+      transition: background-color 240ms var(--ease-out), border-color 240ms var(--ease-out);
+    }
+
     .progress-track {
       height: 3px;
-      background: var(--border);
+      background: var(--surface-2);
       width: 100%;
     }
     .progress-fill {
       height: 100%;
       width: 0%;
       background: var(--accent);
-      transition: width 220ms ease;
+      transition: width 320ms var(--ease-out);
     }
 
-    /* Main Layout */
-    main {
-      max-width: 1320px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 20px 20px 36px;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 330px;
-      gap: 20px;
-      flex: 1;
-    }
-
-    /* Review Workspace */
-    .workspace {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 22px;
+    .review-body {
+      padding: 24px 28px 26px;
       display: flex;
       flex-direction: column;
       gap: 18px;
-      align-self: start;
-      min-width: 0;
-      box-shadow: var(--shadow-card);
     }
 
     .clip-meta {
@@ -297,78 +334,94 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .clip-meta-left {
+    .clip-meta-left, .clip-meta-right {
       display: flex;
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
     }
 
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 3px 8px;
-      border-radius: 5px;
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-    .badge-pending { background: rgba(148, 163, 184, 0.14); color: var(--text-muted); }
-    .badge-approved { background: var(--accent-soft); color: var(--accent); }
-    .badge-skipped { background: var(--amber-soft); color: var(--amber); }
-
     .clip-id {
-      font-size: 15px;
+      font-size: 13.5px;
       font-weight: 600;
       color: var(--text);
     }
 
-    .clip-info {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .clip-meta-right {
-      display: flex;
+    .badge {
+      display: inline-flex;
       align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge-pending { background: var(--surface-2); color: var(--text-muted); }
+    .badge-approved { background: var(--accent-soft); color: var(--accent); }
+    .badge-skipped { background: var(--amber-soft); color: var(--amber); }
+
+    .clip-info {
+      font-size: 11.5px;
+      color: var(--text-dim);
     }
 
-    .toggle-label {
+    /* Self-Drawing SVG Checkbox */
+    .craft-check {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      font-size: 12px;
+      font-size: 12.5px;
+      font-weight: 500;
       color: var(--text-muted);
       cursor: pointer;
       user-select: none;
     }
-    .toggle-label input {
-      accent-color: var(--accent);
-      width: 15px;
-      height: 15px;
-      cursor: pointer;
+    .craft-check-input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+      pointer-events: none;
     }
-
-    select.lang-select {
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 5px 9px;
-      font-size: 12px;
-      font-family: inherit;
-      cursor: pointer;
+    .craft-check-box {
+      width: 17px;
+      height: 17px;
+      border-radius: 5px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 160ms ease, border-color 160ms ease;
+    }
+    .craft-check-input:focus-visible + .craft-check-box { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .craft-check-path {
+      fill: none;
+      stroke: var(--check-ink);
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 18;
+      stroke-dashoffset: 18;
+      transition: stroke-dashoffset 260ms var(--ease-out) 40ms;
+    }
+    .craft-check-input:checked + .craft-check-box {
+      background: var(--check-fill);
+      border-color: var(--check-fill);
+      animation: check-pop 260ms var(--spring);
+    }
+    .craft-check-input:checked + .craft-check-box .craft-check-path { stroke-dashoffset: 0; }
+    @keyframes check-pop {
+      0% { transform: scale(0.86); }
+      55% { transform: scale(1.08); }
+      100% { transform: scale(1); }
     }
 
     /* Waveform & Audio Controls */
     .audio-panel {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 14px;
+      background: var(--surface-2);
+      border-radius: 14px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -379,17 +432,11 @@
       height: 76px;
       width: 100%;
       cursor: pointer;
-      border-radius: 7px;
+      border-radius: 8px;
       overflow: hidden;
-      background: var(--wave-bg);
-      border: 1px solid var(--border);
     }
 
-    canvas#waveformCanvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
+    canvas#waveformCanvas { display: block; width: 100%; height: 100%; }
 
     .player-controls {
       display: flex;
@@ -402,483 +449,438 @@
     .player-left {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
     .time-readout {
       font-size: 12px;
-      color: var(--text-muted);
-      margin-left: 4px;
+      color: var(--text-dim);
+      margin-left: 6px;
     }
 
-    .speed-group {
+    /* Sliding Segmented Controls */
+    .segmented {
+      position: relative;
       display: inline-flex;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 2px;
+      border-radius: 999px;
+      padding: 3px;
       gap: 2px;
     }
-
-    .speed-btn {
-      background: transparent;
-      color: var(--text-muted);
-      border: none;
-      padding: 5px 9px;
-      border-radius: 5px;
-      font-size: 12px;
-      font-family: 'IBM Plex Mono', monospace;
-      cursor: pointer;
-    }
-    .speed-btn.active {
+    .segmented-rail {
       background: var(--surface-2);
-      color: var(--text);
-      font-weight: 600;
+      border: none;
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
     }
+    .seg-indicator {
+      position: absolute;
+      top: 3px;
+      left: 0;
+      height: calc(100% - 6px);
+      border-radius: 999px;
+      background: var(--surface);
+      box-shadow: var(--shadow-pill);
+      pointer-events: none;
+      z-index: 0;
+      transition: transform 280ms var(--spring), width 280ms var(--spring);
+    }
+    .segmented:not(.segmented-rail) .seg-indicator {
+      background: var(--surface-2);
+      box-shadow: none;
+    }
+
+    .speed-btn, .filter-tab {
+      position: relative;
+      z-index: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 150ms ease;
+    }
+    .speed-btn { font-family: 'IBM Plex Mono', monospace; }
+    .filter-tab { font-family: inherit; padding: 5px 6px; }
+    .speed-btn:hover, .filter-tab:hover { color: var(--text); }
+    .speed-btn.active, .filter-tab.active { color: var(--text); font-weight: 600; }
 
     /* Transcript Editor */
-    .editor-section {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .editor-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .editor-label {
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
-    }
-
-    .editor-hints {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 12px;
-    }
-
-    .edited-tag {
-      color: var(--amber);
-      font-weight: 600;
-      display: none;
-    }
+    .editor-section { display: flex; flex-direction: column; gap: 8px; }
+    .editor-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .editor-label { font-size: 12px; font-weight: 600; color: var(--text-dim); }
+    .editor-hints { display: flex; align-items: center; gap: 10px; font-size: 12px; }
+    .edited-tag { color: var(--amber); font-weight: 600; display: none; }
     .edited-tag.visible { display: inline; }
-
-    .link-btn {
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      font-size: 12px;
-      cursor: pointer;
-      text-decoration: underline;
-    }
+    .link-btn { background: none; border: none; color: var(--text-muted); font-size: 12px; cursor: pointer; text-decoration: underline; font-family: inherit; }
     .link-btn:hover { color: var(--text); }
 
     textarea#transcriptInput {
       width: 100%;
-      min-height: 124px;
+      min-height: 126px;
       resize: vertical;
-      background: var(--bg);
+      background: var(--surface-2);
       color: var(--text);
-      border: 1px solid var(--border-strong);
-      border-radius: 8px;
-      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 17px;
       font-family: 'Instrument Sans', system-ui, sans-serif;
-      font-size: 18px;
-      line-height: 1.55;
-      transition: border-color 120ms ease;
+      font-size: 17px;
+      line-height: 1.65;
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+    textarea#transcriptInput:focus {
+      background: var(--surface);
+      border-color: var(--accent);
     }
 
-    /* Action Bar */
     .action-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .action-primary-group {
-      display: flex;
-      align-items: center;
       gap: 10px;
       flex-wrap: wrap;
+      padding-top: 4px;
     }
-
-    .btn-approve {
-      padding: 10px 18px;
-      font-size: 13px;
-    }
-
-    .btn-skip {
-      padding: 10px 16px;
-      font-size: 13px;
-    }
+    .action-primary-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .shortcut-bar {
       display: flex;
       align-items: center;
       gap: 14px;
       flex-wrap: wrap;
-      padding-top: 12px;
+      padding-top: 14px;
       border-top: 1px solid var(--border);
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--text-dim);
     }
-
     kbd {
       display: inline-block;
       padding: 2px 6px;
-      border-radius: 4px;
+      border-radius: 5px;
       border: 1px solid var(--border-strong);
-      background: var(--bg);
+      background: var(--surface-2);
       color: var(--text-muted);
       font-family: 'IBM Plex Mono', monospace;
-      font-size: 11px;
-      margin-right: 4px;
+      font-size: 10.5px;
+      margin-right: 3px;
     }
 
     /* States */
     .state-box {
       text-align: center;
-      padding: 40px 20px;
+      padding: 48px 24px;
       display: none;
       flex-direction: column;
       align-items: center;
       gap: 12px;
     }
     .state-box.visible { display: flex; }
-    .state-box h2 { font-size: 18px; font-weight: 700; }
-    .state-box p { color: var(--text-muted); font-size: 13px; max-width: 440px; }
+    .state-box h2 { font-family: 'Instrument Serif', Georgia, serif; font-size: 1.6rem; font-weight: 400; color: var(--text); }
+    .state-box p { color: var(--text-muted); font-size: 13.5px; max-width: 400px; }
 
-    /* Queue Sidebar */
+    /* Queue Sidebar Card */
     .queue-rail {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
       display: flex;
       flex-direction: column;
-      max-height: calc(100dvh - 120px);
+      max-height: calc(100dvh - 140px);
       position: sticky;
-      top: 84px;
-      box-shadow: var(--shadow-card);
+      top: 24px;
     }
-
     .rail-header {
-      padding: 14px 16px;
+      padding: 16px 16px 12px;
       border-bottom: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
-
-    .rail-title-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .rail-title {
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
-    }
-
-    .filter-tabs {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 3px;
-      background: var(--bg);
-      padding: 3px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-    }
-
-    .filter-tab {
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 6px 4px;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-    .filter-tab.active {
-      background: var(--surface-2);
-      color: var(--text);
-    }
+    .rail-title-row { display: flex; align-items: center; justify-content: space-between; }
+    .rail-title { font-size: 12.5px; font-weight: 700; color: var(--text); }
 
     .queue-list {
       overflow-y: auto;
       padding: 8px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
       flex: 1;
     }
+    .queue-list::-webkit-scrollbar { width: 5px; }
+    .queue-list::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
 
     .queue-item {
       text-align: left;
       width: 100%;
       background: transparent;
       border: 1px solid transparent;
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 10px 12px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
       color: var(--text);
       font-family: inherit;
-      transition: background-color 100ms ease, border-color 100ms ease;
+      transition: background-color 120ms ease;
     }
-    .queue-item:hover { background: var(--bg); }
-    .queue-item.active {
-      background: var(--surface-2);
-      border-color: var(--border-strong);
-    }
+    .queue-item:hover { background: var(--surface-2); }
+    .queue-item.active { background: var(--surface-2); border-color: var(--border-strong); }
+    .qi-top { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--text-dim); }
+    .qi-text { font-size: 13px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .qi-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    .qi-text {
-      font-size: 13px;
-      color: var(--text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .dot {
-      display: inline-block;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      margin-right: 6px;
-    }
-    .dot-pending { background: var(--text-dim); }
+    .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; }
+    .dot-pending { background: var(--border-strong); }
     .dot-approved { background: var(--accent); }
     .dot-skipped { background: var(--amber); }
 
-    /* Toast */
-    .toast {
+    /* Number Pop & Error Shake */
+    .num-pop { animation: num-pop-in 300ms var(--spring); }
+    @keyframes num-pop-in {
+      0% { transform: translateY(4px) scale(0.92); opacity: 0.4; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .is-shaking { animation: craft-shake 340ms var(--ease-out); }
+    @keyframes craft-shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-3px); }
+      80% { transform: translateX(3px); }
+    }
+
+    /* Spring Toast */
+    .toast-bar {
       position: fixed;
-      bottom: calc(20px + env(safe-area-inset-bottom));
-      right: 20px;
-      background: var(--surface-2);
-      border: 1px solid var(--border-strong);
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      right: 22px;
+      z-index: 60;
+      background: var(--surface);
       color: var(--text);
-      padding: 10px 16px;
-      border-radius: 8px;
-      font-size: 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 13px;
       font-weight: 500;
+      box-shadow: var(--shadow-lift);
+      overflow: hidden;
       opacity: 0;
-      transform: translateY(8px);
+      transform: translateY(14px) scale(0.95);
       pointer-events: none;
-      transition: opacity 150ms ease, transform 150ms ease;
-      z-index: 50;
+      transition: opacity 200ms var(--ease-out), transform 260ms var(--spring);
     }
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
+    .toast-bar.is-open { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+    .toast-progress {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 2px;
+      width: 100%;
+      background: var(--accent);
+      transform-origin: left center;
+      transform: scaleX(0);
     }
+    .toast-bar.is-open .toast-progress { animation: toast-drain 2400ms linear forwards; }
+    @keyframes toast-drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 
     @media (max-width: 960px) {
-      main { grid-template-columns: 1fr; }
-      .queue-rail {
-        position: static;
-        max-height: 420px;
-      }
+      .review-grid { grid-template-columns: 1fr; }
+      .queue-rail { position: static; max-height: 400px; }
     }
-
     @media (max-width: 768px) {
-      header { position: static; }
-      .brand-sub { display: none; }
-      .header-inner { padding: 10px 14px; }
+      .header-inner { padding: 8px 16px; height: auto; }
+      .studio-shell { padding: 16px 14px 44px; gap: 18px; }
+      .review-body { padding: 18px; }
+      .quiet-stats { display: none; }
     }
-
     @media (max-width: 640px) {
-      main { padding: 12px 12px 28px; gap: 14px; }
-      .workspace { padding: 14px; }
       textarea#transcriptInput { font-size: 16px; }
-      .toast {
-        left: 12px;
-        right: 12px;
-        bottom: calc(12px + env(safe-area-inset-bottom));
-      }
+      .toast-bar { left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); }
     }
-
     @media (pointer: coarse) {
       .shortcut-bar { display: none; }
-      .btn, .back-link, .speed-btn, .filter-tab, .dataset-select, select.lang-select, .link-btn {
-        min-height: 44px;
-      }
+      .btn, .speed-btn, .filter-tab, .pill-select, .link-btn { min-height: 44px; }
     }
   </style>
 </head>
 <body>
-  <header>
+  <header class="site-header">
     <div class="header-inner">
       <div class="brand">
-        <a href="/" class="brand-mark" aria-label="Laman utama Muhisper">M</a>
-        <a href="/" class="back-link">Kembali ke Muhisper</a>
-        <div>
-          <h1 class="brand-title">Studio Semakan Audio</h1>
-          <div class="brand-sub">Dengar, betulkan ejaan BM/Manglish, dan sahkan klip untuk latihan LoRA</div>
-        </div>
+        <a href="/" class="brand-link" aria-label="Kembali ke Muhisper">
+          <span class="brand-mark" aria-hidden="true">M</span>
+          <span class="brand-name">Muhisper</span>
+        </a>
+        <span class="crumb-sep" aria-hidden="true">/</span>
+        <span class="crumb-current">Semak Audio</span>
       </div>
 
       <div class="header-actions">
-        <div class="stat-pill mono">
-          <span>Disahkan: <strong id="statApproved">0</strong></span>
-          <span>|</span>
-          <span>Menunggu: <strong id="statPending">0</strong></span>
-          <span>|</span>
-          <span>Dataset: <strong id="statMinutes">0.0 min</strong></span>
+        <div class="quiet-stats mono">
+          <span><strong id="statApproved">0</strong> sah</span>
+          <span>&middot;</span>
+          <span><strong id="statPending">0</strong> tunggu</span>
+          <span>&middot;</span>
+          <span id="statMinutes">0.0 min</span>
         </div>
 
-        <select id="datasetSelect" class="dataset-select" aria-label="Sumber dataset untuk dimuat turun">
+        <button id="themeToggleBtn" type="button" class="btn btn-quiet btn-icon" title="Tukar tema Cerah / Gelap" aria-label="Tukar tema Cerah atau Gelap">
+          <svg id="themeIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <a id="exportZipBtn" href="/api/dataset/export-zip" class="btn btn-primary btn-pill disabled" aria-disabled="true" tabindex="-1">Eksport .zip</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="studio-shell">
+    <section class="hero-strip" aria-label="Pilih sumber dataset">
+      <h1 class="hero-title">Semak audio, latih <em>model</em> anda.</h1>
+
+      <div class="hero-controls">
+        <select id="datasetSelect" class="pill-select" aria-label="Sumber dataset untuk dimuat turun">
           <option value="mesolitica/malaya-speech-malay-stt">Malaya Speech BM Umum</option>
           <option value="malaysia-ai/malay-conversational-speech-corpus">Perbualan Santai Malaysia</option>
           <option value="mjwong/SASRBench-v1">SASRBench Singlish / Manglish</option>
         </select>
 
-        <button id="fetchMoreBtn" type="button" class="btn btn-secondary">Muat Turun +20 Klip</button>
-        <a id="exportZipBtn" href="/api/dataset/export-zip" class="btn btn-primary disabled" aria-disabled="true" tabindex="-1">Eksport .zip (Colab)</a>
-      </div>
-    </div>
-    <div class="progress-track">
-      <div id="progressFill" class="progress-fill"></div>
-    </div>
-  </header>
-
-  <main>
-    <section class="workspace" aria-label="Penyunting semakan klip">
-      <div id="loadingState" class="state-box visible">
-        <h2>Memuatkan barisan audio...</h2>
-        <p>Mengambil senarai klip Melayu dan Manglish dari pelayan tempatan.</p>
-      </div>
-
-      <div id="errorState" class="state-box">
-        <h2>Gagal memuatkan barisan audio</h2>
-        <p id="errorMessage">Pastikan pelayan Muhisper sedang berjalan pada port 8000.</p>
-        <button id="retryQueueBtn" type="button" class="btn btn-secondary">Cuba Lagi</button>
-      </div>
-
-      <div id="editorBody" style="display: none;">
-        <div class="clip-meta">
-          <div class="clip-meta-left">
-            <span id="clipId" class="clip-id mono"></span>
-            <span id="clipStatusBadge" class="badge badge-pending">menunggu</span>
-            <span id="clipMetaInfo" class="clip-info mono"></span>
-          </div>
-          <div class="clip-meta-right">
-            <select id="langSelect" class="lang-select" aria-label="Bahasa klip">
-              <option value="ms" selected>Bahasa Melayu (ms)</option>
-              <option value="en">English (en)</option>
-            </select>
-            <label class="toggle-label">
-              <input type="checkbox" id="autoPlayToggle" checked>
-              <span>Auto-main seterusnya</span>
-            </label>
-          </div>
-        </div>
-
-        <div class="audio-panel" style="margin-top: 16px;">
-          <div id="waveformWrap" class="waveform-wrap" role="slider" tabindex="0" aria-label="Kedudukan audio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" title="Klik atau guna kekunci anak panah untuk melangkau audio">
-            <canvas id="waveformCanvas"></canvas>
-          </div>
-
-          <div class="player-controls">
-            <div class="player-left">
-              <button id="playPauseBtn" type="button" class="btn btn-secondary">Main</button>
-              <button id="replayBtn" type="button" class="btn btn-ghost">Ulang</button>
-              <span id="timeReadout" class="time-readout mono">0:00 / 0:00</span>
-            </div>
-
-            <div class="speed-group" role="group" aria-label="Kelajuan main balik">
-              <button type="button" class="speed-btn" data-speed="0.85">0.85x</button>
-              <button type="button" class="speed-btn active" data-speed="1">1.0x</button>
-              <button type="button" class="speed-btn" data-speed="1.25">1.25x</button>
-            </div>
-          </div>
-          <audio id="audioPlayer" preload="auto"></audio>
-        </div>
-
-        <div class="editor-section" style="margin-top: 16px;">
-          <div class="editor-header">
-            <label for="transcriptInput" class="editor-label">Transkripsi (Sunting jika ada ejaan kurang tepat)</label>
-            <div class="editor-hints">
-              <span id="editedTag" class="edited-tag">Disunting</span>
-              <button id="resetDraftBtn" type="button" class="link-btn">Set semula draf</button>
-            </div>
-          </div>
-          <textarea id="transcriptInput" spellcheck="false" placeholder="Dengar audio dan sahkan transkripsi di sini..."></textarea>
-        </div>
-
-        <div class="action-bar" style="margin-top: 16px;">
-          <div class="action-primary-group">
-            <button id="approveBtn" type="button" class="btn btn-primary btn-approve">Sahkan &amp; Seterusnya</button>
-            <button id="skipBtn" type="button" class="btn btn-secondary btn-skip">Langkau Klip</button>
-          </div>
-          <button id="undoBtn" type="button" class="btn btn-ghost" disabled>Buat Asal</button>
-        </div>
-
-        <div class="shortcut-bar" style="margin-top: 16px;">
-          <span><kbd>Ctrl</kbd>+<kbd>Space</kbd> Main / Jeda</span>
-          <span><kbd>Ctrl</kbd>+<kbd>Enter</kbd> Sahkan &amp; Seterusnya</span>
-          <span><kbd>Alt</kbd>+<kbd>S</kbd> Langkau</span>
-          <span><kbd>Ctrl</kbd>+<kbd>Z</kbd> Buat Asal</span>
-        </div>
-      </div>
-
-      <div id="emptyState" class="state-box">
-        <h2>Semua klip telah disemak</h2>
-        <p id="emptyMessage">Anda telah selesai menyemak kumpulan ini. Muat turun fail dataset .zip untuk Google Colab atau muat turun 20 klip baharu.</p>
-        <div style="display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap; justify-content: center;">
-          <button id="emptyFetchBtn" type="button" class="btn btn-secondary">Muat Turun +20 Klip</button>
-          <a id="emptyExportBtn" href="/api/dataset/export-zip" class="btn btn-primary">Eksport .zip (Colab)</a>
-        </div>
+        <button id="fetchMoreBtn" type="button" class="btn btn-secondary btn-pill">Muat Turun +20 Klip</button>
       </div>
     </section>
 
-    <aside class="queue-rail" aria-label="Senarai barisan audio">
-      <div class="rail-header">
-        <div class="rail-title-row">
-          <span class="rail-title">Barisan</span>
-          <span id="railCount" class="mono" style="font-size: 12px; color: var(--text-muted);">0 / 0</span>
+    <div class="review-grid">
+      <section class="studio-card" aria-label="Penyunting semakan klip">
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill"></div>
         </div>
-        <div class="filter-tabs" role="tablist" aria-label="Tapis barisan klip">
-          <button type="button" role="tab" aria-selected="true" class="filter-tab active" data-filter="pending">Tunggu</button>
-          <button type="button" role="tab" aria-selected="false" class="filter-tab" data-filter="approved">Sah</button>
-          <button type="button" role="tab" aria-selected="false" class="filter-tab" data-filter="skipped">Langkau</button>
-          <button type="button" role="tab" aria-selected="false" class="filter-tab" data-filter="all">Semua</button>
+
+        <div id="loadingState" class="state-box visible">
+          <h2>Memuatkan barisan audio...</h2>
+          <p>Mengambil senarai klip Melayu dan Manglish dari pelayan tempatan.</p>
         </div>
-      </div>
-      <div id="queueList" class="queue-list"></div>
-    </aside>
+
+        <div id="errorState" class="state-box">
+          <h2>Gagal memuatkan barisan</h2>
+          <p id="errorMessage">Pastikan pelayan Muhisper sedang berjalan pada port 8000.</p>
+          <button id="retryQueueBtn" type="button" class="btn btn-secondary btn-pill">Cuba Lagi</button>
+        </div>
+
+        <div id="editorBody" class="review-body" style="display: none;">
+          <div class="clip-meta">
+            <div class="clip-meta-left">
+              <span id="clipId" class="clip-id mono"></span>
+              <span id="clipStatusBadge" class="badge badge-pending">menunggu</span>
+              <span id="clipMetaInfo" class="clip-info mono"></span>
+            </div>
+
+            <div class="clip-meta-right">
+              <select id="langSelect" class="pill-select" style="padding: 4px 10px; font-size: 12px;" aria-label="Bahasa klip">
+                <option value="ms" selected>Bahasa Melayu</option>
+                <option value="en">English</option>
+              </select>
+
+              <label class="craft-check">
+                <input type="checkbox" id="autoPlayToggle" class="craft-check-input" checked>
+                <span class="craft-check-box" aria-hidden="true">
+                  <svg width="11" height="11" viewBox="0 0 16 16">
+                    <path class="craft-check-path" d="M3.2 8.4L6.4 11.6L12.8 4.4"></path>
+                  </svg>
+                </span>
+                <span>Auto-main</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="audio-panel">
+            <div id="waveformWrap" class="waveform-wrap" role="slider" tabindex="0" aria-label="Kedudukan audio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" title="Klik atau guna kekunci anak panah untuk melangkau">
+              <canvas id="waveformCanvas"></canvas>
+            </div>
+
+            <div class="player-controls">
+              <div class="player-left">
+                <button id="playPauseBtn" type="button" class="btn btn-primary btn-pill">Main</button>
+                <button id="replayBtn" type="button" class="btn btn-quiet">Ulang</button>
+                <span id="timeReadout" class="time-readout mono">0:00 / 0:00</span>
+              </div>
+
+              <div class="segmented" role="group" aria-label="Kelajuan main balik" data-segmented>
+                <span class="seg-indicator" aria-hidden="true"></span>
+                <button type="button" class="speed-btn" data-speed="0.85">0.85x</button>
+                <button type="button" class="speed-btn active" data-speed="1">1.0x</button>
+                <button type="button" class="speed-btn" data-speed="1.25">1.25x</button>
+              </div>
+            </div>
+            <audio id="audioPlayer" preload="auto"></audio>
+          </div>
+
+          <div class="editor-section">
+            <div class="editor-header">
+              <label for="transcriptInput" class="editor-label">Transkripsi (sunting jika perlu)</label>
+              <div class="editor-hints">
+                <span id="editedTag" class="edited-tag">Disunting</span>
+                <button id="resetDraftBtn" type="button" class="link-btn">Set semula draf</button>
+              </div>
+            </div>
+            <textarea id="transcriptInput" spellcheck="false" placeholder="Dengar audio dan sahkan transkripsi di sini..."></textarea>
+          </div>
+
+          <div class="action-bar">
+            <div class="action-primary-group">
+              <button id="approveBtn" type="button" class="btn btn-primary btn-pill">Sahkan &amp; Seterusnya</button>
+              <button id="skipBtn" type="button" class="btn btn-secondary btn-pill">Langkau</button>
+            </div>
+            <button id="undoBtn" type="button" class="btn btn-quiet" disabled>Buat Asal</button>
+          </div>
+
+          <div class="shortcut-bar">
+            <span><kbd>Ctrl</kbd>+<kbd>Space</kbd> Main / Jeda</span>
+            <span><kbd>Ctrl</kbd>+<kbd>Enter</kbd> Sah</span>
+            <span><kbd>Alt</kbd>+<kbd>S</kbd> Langkau</span>
+            <span><kbd>Ctrl</kbd>+<kbd>Z</kbd> Buat Asal</span>
+          </div>
+        </div>
+
+        <div id="emptyState" class="state-box">
+          <h2>Semua klip telah disemak</h2>
+          <p id="emptyMessage">Muat turun dataset .zip untuk Google Colab atau tarik 20 klip baharu.</p>
+          <div style="display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; justify-content: center;">
+            <button id="emptyFetchBtn" type="button" class="btn btn-secondary btn-pill">Muat Turun +20 Klip</button>
+            <a id="emptyExportBtn" href="/api/dataset/export-zip" class="btn btn-primary btn-pill">Eksport .zip</a>
+          </div>
+        </div>
+      </section>
+
+      <aside class="studio-card queue-rail" aria-label="Senarai barisan audio">
+        <div class="rail-header">
+          <div class="rail-title-row">
+            <span class="rail-title">Barisan</span>
+            <span id="railCount" class="mono" style="font-size: 11.5px; color: var(--text-dim);">0 / 0</span>
+          </div>
+          <div class="segmented segmented-rail" role="tablist" aria-label="Tapis barisan klip" data-segmented>
+            <span class="seg-indicator" aria-hidden="true"></span>
+            <button type="button" role="tab" aria-selected="true" class="filter-tab active" data-filter="pending">Tunggu</button>
+            <button type="button" role="tab" aria-selected="false" class="filter-tab" data-filter="approved">Sah</button>
+            <button type="button" role="tab" aria-selected="false" class="filter-tab" data-filter="skipped">Langkau</button>
+            <button type="button" role="tab" aria-selected="false" class="filter-tab" data-filter="all">Semua</button>
+          </div>
+        </div>
+        <div id="queueList" class="queue-list"></div>
+      </aside>
+    </div>
   </main>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="toast" class="toast-bar" role="status" aria-live="polite">
+    <span id="toastMsg">Pemberitahuan</span>
+    <span class="toast-progress" aria-hidden="true"></span>
+  </div>
 
   <script>
     const STATUS_LABEL = {
@@ -921,14 +923,71 @@
     const canvas = document.getElementById('waveformCanvas');
     const waveformWrap = document.getElementById('waveformWrap');
     const toastEl = document.getElementById('toast');
+    const toastMsgEl = document.getElementById('toastMsg');
+
+    function updateSegIndicator(container) {
+      if (!container) return;
+      const indicator = container.querySelector('.seg-indicator');
+      const active = container.querySelector('.active');
+      if (!indicator || !active) return;
+      indicator.style.width = `${active.offsetWidth}px`;
+      indicator.style.transform = `translateX(${active.offsetLeft}px)`;
+    }
+
+    function initAllSegIndicators() {
+      document.querySelectorAll('[data-segmented]').forEach(updateSegIndicator);
+    }
+
+    function popNumber(el, val) {
+      if (!el) return;
+      const next = String(val);
+      if (el.textContent === next) return;
+      el.textContent = next;
+      el.classList.remove('num-pop');
+      void el.offsetWidth;
+      el.classList.add('num-pop');
+    }
+
+    function triggerShake(el) {
+      if (!el) return;
+      el.classList.remove('is-shaking');
+      void el.offsetWidth;
+      el.classList.add('is-shaking');
+      setTimeout(() => el.classList.remove('is-shaking'), 400);
+    }
 
     let toastTimer = null;
     function showToast(msg) {
-      toastEl.textContent = msg;
-      toastEl.classList.add('show');
+      toastMsgEl.textContent = msg;
+      toastEl.classList.remove('is-open');
+      void toastEl.offsetWidth;
+      toastEl.classList.add('is-open');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+      toastTimer = setTimeout(() => toastEl.classList.remove('is-open'), 2400);
     }
+
+    // Theme Toggle (synced with index.html via localStorage)
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const themeIcon = document.getElementById('themeIcon');
+    function syncThemeIcon() {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      themeIcon.innerHTML = isDark
+        ? '<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>'
+        : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+    }
+    syncThemeIcon();
+    themeToggleBtn.addEventListener('click', () => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      if (isDark) {
+        document.documentElement.removeAttribute('data-theme');
+        localStorage.setItem('muhisper_theme', 'light');
+      } else {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        localStorage.setItem('muhisper_theme', 'dark');
+      }
+      syncThemeIcon();
+      drawWaveform(audioEl.duration ? audioEl.currentTime / audioEl.duration : 0);
+    });
 
     function fmtTime(sec) {
       if (!Number.isFinite(sec) || sec < 0) return '0:00';
@@ -956,7 +1015,7 @@
         exportZipBtn.classList.add('disabled');
         exportZipBtn.setAttribute('aria-disabled', 'true');
         exportZipBtn.setAttribute('tabindex', '-1');
-        exportZipBtn.textContent = 'Eksport .zip (Colab)';
+        exportZipBtn.textContent = 'Eksport .zip';
         emptyExportBtn.classList.add('disabled');
         emptyExportBtn.setAttribute('aria-disabled', 'true');
         emptyExportBtn.setAttribute('tabindex', '-1');
@@ -985,9 +1044,9 @@
         }
       }
 
-      document.getElementById('statApproved').textContent = state.counts.approved;
-      document.getElementById('statPending').textContent = state.counts.pending;
-      document.getElementById('statMinutes').textContent = `${Number(state.datasetStats.total_minutes || 0).toFixed(1)} min`;
+      popNumber(document.getElementById('statApproved'), state.counts.approved);
+      popNumber(document.getElementById('statPending'), state.counts.pending);
+      popNumber(document.getElementById('statMinutes'), `${Number(state.datasetStats.total_minutes || 0).toFixed(1)} min`);
       document.getElementById('railCount').textContent = `${state.counts.reviewed} / ${state.counts.total}`;
 
       const pct = state.counts.total > 0 ? Math.round((state.counts.reviewed / state.counts.total) * 100) : 0;
@@ -1009,6 +1068,7 @@
         renderWorkspace();
       }
       renderQueueList();
+      requestAnimationFrame(initAllSegIndicators);
     }
 
     async function loadQueue() {
@@ -1057,7 +1117,7 @@
         return;
       }
 
-      editorBody.style.display = 'block';
+      editorBody.style.display = 'flex';
       emptyState.classList.remove('visible');
 
       document.getElementById('clipId').textContent = item.id;
@@ -1065,11 +1125,12 @@
       badge.className = `badge badge-${item.status}`;
       badge.textContent = STATUS_LABEL[item.status] || item.status;
 
-      document.getElementById('clipMetaInfo').textContent = `${item.duration_s}s | ${item.source}`;
+      document.getElementById('clipMetaInfo').textContent = `${item.duration_s}s · ${item.source}`;
       langSelect.value = item.language || 'ms';
       transcriptInput.value = item.final_text || item.draft_text || '';
       updateEditedIndicator();
       undoBtn.disabled = state.history.length === 0;
+      requestAnimationFrame(initAllSegIndicators);
     }
 
     function updateEditedIndicator() {
@@ -1080,17 +1141,13 @@
     }
 
     function renderQueueList() {
-      const filtered = state.items.filter((it) => {
-        if (state.filter === 'all') return true;
-        return it.status === state.filter;
-      });
-
+      const filtered = state.items.filter((it) => state.filter === 'all' || it.status === state.filter);
       queueList.innerHTML = '';
       if (filtered.length === 0) {
         const div = document.createElement('div');
-        div.style.padding = '20px 12px';
+        div.style.padding = '28px 12px';
         div.style.textAlign = 'center';
-        div.style.fontSize = '12px';
+        div.style.fontSize = '12.5px';
         div.style.color = 'var(--text-dim)';
         div.textContent = 'Tiada klip dalam tapisan ini.';
         queueList.appendChild(div);
@@ -1125,7 +1182,7 @@
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         const decoded = await audioCtx.decodeAudioData(buf.slice(0));
         const channel = decoded.getChannelData(0);
-        const bars = 96;
+        const bars = 92;
         const blockSize = Math.max(1, Math.floor(channel.length / bars));
         const peaks = [];
         let maxPeak = 0.01;
@@ -1159,21 +1216,20 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
 
-      const peaks = state.waveformPeaks.length ? state.waveformPeaks : Array(96).fill(0.18);
+      const peaks = state.waveformPeaks.length ? state.waveformPeaks : Array(92).fill(0.18);
       const count = peaks.length;
-      const gap = 2;
+      const gap = 3;
       const barW = Math.max(2, (w - gap * (count - 1)) / count);
       const midY = h / 2;
 
-      const waveStyles = getComputedStyle(document.documentElement);
-      const playedColor = waveStyles.getPropertyValue('--wave-played').trim() || '#0f766e';
-      const idleColor = waveStyles.getPropertyValue('--wave-idle').trim() || '#cfccc4';
+      const styles = getComputedStyle(document.documentElement);
+      const playedColor = styles.getPropertyValue('--wave-played').trim() || '#0f766e';
+      const idleColor = styles.getPropertyValue('--wave-idle').trim() || '#d5d1c8';
 
       for (let i = 0; i < count; i++) {
         const x = i * (barW + gap);
-        const barH = Math.max(4, peaks[i] * (h - 16));
-        const ratio = i / count;
-        ctx.fillStyle = ratio <= progress ? playedColor : idleColor;
+        const barH = Math.max(5, peaks[i] * (h - 14));
+        ctx.fillStyle = (i / count) <= progress ? playedColor : idleColor;
         ctx.beginPath();
         if (ctx.roundRect) {
           ctx.roundRect(x, midY - barH / 2, barW, barH, 3);
@@ -1190,29 +1246,13 @@
       const cur = audioEl.currentTime || 0;
       timeReadout.textContent = `${fmtTime(cur)} / ${fmtTime(dur)}`;
       drawWaveform(dur > 0 ? cur / dur : 0);
-      if (!audioEl.paused) {
-        state.rafId = requestAnimationFrame(tickWaveform);
-      }
+      if (!audioEl.paused) state.rafId = requestAnimationFrame(tickWaveform);
     }
 
-    audioEl.addEventListener('play', () => {
-      playPauseBtn.textContent = 'Jeda';
-      cancelAnimationFrame(state.rafId);
-      state.rafId = requestAnimationFrame(tickWaveform);
-    });
-    audioEl.addEventListener('pause', () => {
-      playPauseBtn.textContent = 'Main';
-      cancelAnimationFrame(state.rafId);
-      tickWaveform();
-    });
-    audioEl.addEventListener('loadedmetadata', () => {
-      timeReadout.textContent = `0:00 / ${fmtTime(audioEl.duration)}`;
-      drawWaveform(0);
-    });
-    audioEl.addEventListener('ended', () => {
-      playPauseBtn.textContent = 'Main';
-      drawWaveform(1);
-    });
+    audioEl.addEventListener('play', () => { playPauseBtn.textContent = 'Jeda'; cancelAnimationFrame(state.rafId); state.rafId = requestAnimationFrame(tickWaveform); });
+    audioEl.addEventListener('pause', () => { playPauseBtn.textContent = 'Main'; cancelAnimationFrame(state.rafId); tickWaveform(); });
+    audioEl.addEventListener('loadedmetadata', () => { timeReadout.textContent = `0:00 / ${fmtTime(audioEl.duration)}`; drawWaveform(0); });
+    audioEl.addEventListener('ended', () => { playPauseBtn.textContent = 'Main'; drawWaveform(1); });
 
     waveformWrap.addEventListener('click', (e) => {
       if (!audioEl.duration) return;
@@ -1225,31 +1265,18 @@
 
     waveformWrap.addEventListener('keydown', (e) => {
       if (!audioEl.duration) return;
-      if (e.key === 'ArrowRight') {
-        e.preventDefault();
-        audioEl.currentTime = Math.min(audioEl.duration, audioEl.currentTime + 2);
-        tickWaveform();
-      } else if (e.key === 'ArrowLeft') {
-        e.preventDefault();
-        audioEl.currentTime = Math.max(0, audioEl.currentTime - 2);
-        tickWaveform();
-      }
+      if (e.key === 'ArrowRight') { e.preventDefault(); audioEl.currentTime = Math.min(audioEl.duration, audioEl.currentTime + 2); tickWaveform(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); audioEl.currentTime = Math.max(0, audioEl.currentTime - 2); tickWaveform(); }
     });
 
     function togglePlay() {
       if (!audioEl.src) return;
-      if (audioEl.paused) {
-        audioEl.play().catch(() => {});
-      } else {
-        audioEl.pause();
-      }
+      if (audioEl.paused) audioEl.play().catch(() => {});
+      else audioEl.pause();
     }
 
     playPauseBtn.addEventListener('click', togglePlay);
-    replayBtn.addEventListener('click', () => {
-      audioEl.currentTime = 0;
-      audioEl.play().catch(() => {});
-    });
+    replayBtn.addEventListener('click', () => { audioEl.currentTime = 0; audioEl.play().catch(() => {}); });
 
     document.querySelectorAll('.speed-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1257,6 +1284,7 @@
         btn.classList.add('active');
         state.speed = parseFloat(btn.dataset.speed) || 1.0;
         audioEl.playbackRate = state.speed;
+        updateSegIndicator(btn.closest('[data-segmented]'));
       });
     });
 
@@ -1272,9 +1300,9 @@
     async function sendDecision(action) {
       const item = getCurrentItem();
       if (!item) return;
-
       const text = transcriptInput.value.trim();
       if (action === 'approve' && !text) {
+        triggerShake(approveBtn);
         showToast('Transkripsi tidak boleh kosong.');
         transcriptInput.focus();
         return;
@@ -1288,12 +1316,7 @@
         const res = await fetch('/api/review/decision', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            id: item.id,
-            action,
-            transcript: text,
-            language: langSelect.value,
-          }),
+          body: JSON.stringify({ id: item.id, action, transcript: text, language: langSelect.value }),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || 'Permintaan gagal');
@@ -1302,11 +1325,9 @@
         const nextPending = (data.queue.items || []).find((it) => it.status === 'pending' && it.id !== item.id);
         applyQueuePayload(data.queue, nextPending ? nextPending.id : null);
         showToast(action === 'approve' ? `Klip ${item.id} disimpan ke dataset` : `Klip ${item.id} dilangkau`);
-
-        if (nextPending && autoPlayToggle.checked) {
-          selectClip(nextPending.id, true);
-        }
+        if (nextPending && autoPlayToggle.checked) selectClip(nextPending.id, true);
       } catch (err) {
+        triggerShake(approveBtn);
         showToast(err.message || 'Ralat menyimpan keputusan');
       } finally {
         approveBtn.disabled = false;
@@ -1369,45 +1390,28 @@
         tab.classList.add('active');
         tab.setAttribute('aria-selected', 'true');
         state.filter = tab.dataset.filter;
+        updateSegIndicator(tab.closest('[data-segmented]'));
         renderQueueList();
       });
     });
 
-    // Keyboard shortcuts (do not hijack native controls)
     document.addEventListener('keydown', (e) => {
       const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
       const inInteractive = ['textarea', 'input', 'select', 'button', 'a'].includes(tag);
-      const inTextarea = tag === 'textarea';
-
-      if (e.ctrlKey && e.code === 'Space') {
-        e.preventDefault();
-        togglePlay();
-        return;
-      }
-      if (!inInteractive && e.code === 'Space') {
-        e.preventDefault();
-        togglePlay();
-        return;
-      }
-      if (e.ctrlKey && e.key === 'Enter') {
-        e.preventDefault();
-        sendDecision('approve');
-        return;
-      }
-      if (e.altKey && (e.key === 's' || e.key === 'S')) {
-        e.preventDefault();
-        sendDecision('skip');
-        return;
-      }
-      if (!inTextarea && e.ctrlKey && (e.key === 'z' || e.key === 'Z')) {
-        e.preventDefault();
-        undoLast();
-      }
+      if (e.ctrlKey && e.code === 'Space') { e.preventDefault(); togglePlay(); return; }
+      if (!inInteractive && e.code === 'Space') { e.preventDefault(); togglePlay(); return; }
+      if (e.ctrlKey && e.key === 'Enter') { e.preventDefault(); sendDecision('approve'); return; }
+      if (e.altKey && (e.key === 's' || e.key === 'S')) { e.preventDefault(); sendDecision('skip'); return; }
+      if (tag !== 'textarea' && e.ctrlKey && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); undoLast(); }
     });
 
     window.addEventListener('resize', () => {
+      initAllSegIndicators();
       drawWaveform(audioEl.duration ? audioEl.currentTime / audioEl.duration : 0);
     });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(initAllSegIndicators);
+    }
 
     loadQueue();
   </script>
