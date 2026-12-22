@@ -251,8 +251,12 @@ async def websocket_live_transcribe(websocket: WebSocket):
     """Real-time 16 kHz mono Int16 PCM WebSocket dictation endpoint."""
     await websocket.accept()
     params = websocket.query_params
-    model_id = params.get("model_id") or DEFAULT_MODEL_ID
     language = params.get("language") or "ms"
+    model_id = transcriber.resolve_model_id(
+        params.get("model_id") or "auto",
+        language=language,
+        mode="live",
+    )
     initial_prompt = params.get("initial_prompt") or None
 
     try:
@@ -414,7 +418,7 @@ async def websocket_live_transcribe(websocket: WebSocket):
 async def transcribe_audio(
     file: UploadFile = File(...),
     language: str = Form("ms"),
-    model_id: Optional[str] = Form(DEFAULT_MODEL_ID),
+    model_id: Optional[str] = Form("auto"),
     initial_prompt: Optional[str] = Form(None),
     timestamps: Any = Form(True)
 ):
@@ -438,7 +442,7 @@ async def transcribe_audio(
             result = transcriber.transcribe(
                 audio_source=tmp_path,
                 language=language,
-                model_id=model_id or DEFAULT_MODEL_ID,
+                model_id=model_id or "auto",
                 initial_prompt=initial_prompt,
                 return_timestamps=use_timestamps
             )

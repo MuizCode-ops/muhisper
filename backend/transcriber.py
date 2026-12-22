@@ -46,12 +46,18 @@ PRECONVERTED_CT2_MODELS = {
     "salvestr0/kodavoice-singlish",
 }
 
-AVAILABLE_MODELS = (
+AVAILABLE_MODELS = [
+    {
+        "id": "auto",
+        "name": "Auto (Pilih model terbaik secara automatik)",
+        "recommended": True,
+    },
+] + (
     [
         {
             "id": CUSTOM_LORA_MODEL_ID,
             "name": "Muhisper LoRA (Model Tersuai Anda - CT2 int8)",
-            "recommended": True,
+            "recommended": False,
         }
     ]
     if HAS_CUSTOM_LORA
@@ -60,7 +66,7 @@ AVAILABLE_MODELS = (
     {
         "id": "SeamlessX/malaysian-faster-whisper-large-v3-turbo-v3-ct2",
         "name": "Malaysian Whisper Large-v3 Turbo (809M - BM/EN/Manglish CT2)",
-        "recommended": not HAS_CUSTOM_LORA,
+        "recommended": False,
     },
     {
         "id": "SeamlessX/malaysian-faster-whisper-small-v3-ct2",
@@ -368,6 +374,28 @@ class WhisperTranscriber:
             parts.append(user_prompt.strip())
         return " ".join(parts)
 
+    def resolve_model_id(
+        self,
+        requested_model: Optional[str],
+        language: str = "ms",
+        mode: str = "batch",
+    ) -> str:
+        """Selects the optimal model when requested_model is 'auto' or empty."""
+        req = (requested_model or "").strip()
+        if req and req.lower() != "auto":
+            return req
+
+        if mode == "live" and self.device != "cuda":
+            return "SeamlessX/malaysian-faster-whisper-small-v3-ct2"
+
+        if (language or "").strip().lower() == "en":
+            return "salvestr0/kodavoice-singlish"
+
+        if (CT2_CACHE_DIR / CUSTOM_LORA_MODEL_ID / "model.bin").exists():
+            return CUSTOM_LORA_MODEL_ID
+
+        return "SeamlessX/malaysian-faster-whisper-large-v3-turbo-v3-ct2"
+
     def transcribe(
         self,
         audio_source: Any,
@@ -377,7 +405,7 @@ class WhisperTranscriber:
         return_timestamps: bool = True,
         chunk_length_s: int = 30,
     ) -> Dict[str, Any]:
-        target_model = model_id or self.model_id
+        target_model = self.resolve_model_id(model_id, language=language, mode="batch")
         self.load_model(target_model)
         t0 = time.time()
 
@@ -549,7 +577,7 @@ class WhisperTranscriber:
         initial_prompt: Optional[str] = None,
     ) -> Dict[str, Any]:
         """Fast low-latency transcription of an in-memory 16 kHz mono float32 PCM chunk."""
-        target_model = model_id or self.model_id
+        target_model = self.resolve_model_id(model_id, language=language, mode="live")
         self.load_model(target_model)
 
         if audio_f32 is None or len(audio_f32) < 4800:

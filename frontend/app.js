@@ -641,7 +641,7 @@ function initTranscribe() {
   transcribeBtn.addEventListener("click", async () => {
     const lang = languageSelect.value;
     const timestamps = timestampsToggle.checked;
-    const selectedModel = modelSelect ? modelSelect.value : "mesolitica/malaysian-whisper-small";
+    const selectedModel = modelSelect ? modelSelect.value : "auto";
     const promptHint = initialPromptInput ? initialPromptInput.value.trim() : "";
 
     // If currently recording, stop it first and allow blob to settle
@@ -1024,7 +1024,10 @@ function renderTranscription(data, opts = {}) {
   rawTranscriptArea.value = currentTranscript;
   if (polishBtn) polishBtn.disabled = !currentTranscript.trim();
 
-  procStats.textContent = `Masa: ${data.processing_time || 0}s | Durasi Audio: ${currentDurationSeconds}s`;
+  const shortModel = data.model_id ? String(data.model_id).split("/").pop() : "";
+  procStats.textContent = shortModel
+    ? `${shortModel} | ${data.processing_time || 0}s | ${currentDurationSeconds}s`
+    : `Masa: ${data.processing_time || 0}s | Durasi Audio: ${currentDurationSeconds}s`;
 
   renderSegmentsList();
   renderMeetingAnalytics(data.analytics || null);
