@@ -100,21 +100,169 @@ document.addEventListener("DOMContentLoaded", () => {
   initTranscribe();
   initDocumentGeneration();
   initExport();
+  initThemeToggle();
+  initTemplateTilt();
+  initInputClear(initialPromptInput, "glossaryClearWrap", "clearGlossaryBtn");
+  initInputClear(document.getElementById("historySearchInput"), "historyClearWrap", "clearHistoryBtn", () => {
+    const hInput = document.getElementById("historySearchInput");
+    if (hInput) hInput.dispatchEvent(new Event("input"));
+  });
+  requestAnimationFrame(initAllSegIndicators);
 });
 
-// Toast Helper
+// Toast Helper (#17 spring open/close + progress bar + error shake)
 let toastTimer = null;
 function showToast(msg, type = "info") {
   const toast = document.getElementById("toast");
   const toastMsg = document.getElementById("toastMsg");
   if (!toast || !toastMsg) return;
+  const durMs = type === "error" ? 4800 : 3500;
+  toast.style.setProperty("--toast-ms", `${durMs}ms`);
   toastMsg.textContent = msg;
   toast.classList.toggle("is-error", type === "error");
-  toast.classList.remove("hidden");
+  // Restart progress bar animation cleanly
+  toast.classList.remove("is-open", "is-shaking");
+  void toast.offsetWidth;
+  toast.classList.add("is-open");
+  if (type === "error") {
+    toast.classList.add("is-shaking");
+  }
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
-    toast.classList.add("hidden");
-  }, type === "error" ? 4800 : 3500);
+    toast.classList.remove("is-open");
+  }, durMs);
+}
+
+// #10 Error State Shake helper
+function triggerShake(el) {
+  if (!el) return;
+  el.classList.remove("is-shaking");
+  void el.offsetWidth;
+  el.classList.add("is-shaking");
+  setTimeout(() => el.classList.remove("is-shaking"), 400);
+}
+
+// #2 Number Pop-In helper
+function popNumber(el, newText) {
+  if (!el) return;
+  if (el.textContent === newText) return;
+  el.textContent = newText;
+  el.classList.remove("num-pop");
+  void el.offsetWidth;
+  el.classList.add("num-pop");
+}
+
+// #3 Button Text State Swap helper
+function swapButtonLabel(btn, newText) {
+  if (!btn) return;
+  const span = btn.querySelector(".btn-label-swap") || btn;
+  if (span.textContent === newText) return;
+  span.classList.add("is-exiting");
+  setTimeout(() => {
+    span.textContent = newText;
+    span.classList.remove("is-exiting");
+    span.classList.add("is-entering");
+    void span.offsetWidth;
+    span.classList.remove("is-entering");
+  }, 140);
+}
+
+// #6 & #7 Copy Button Icon Swap + Self-Drawing Check
+function flashCopySuccess(btn) {
+  if (!btn) return;
+  btn.classList.remove("is-copied");
+  void btn.offsetWidth;
+  btn.classList.add("is-copied");
+  clearTimeout(btn._copyTimer);
+  btn._copyTimer = setTimeout(() => btn.classList.remove("is-copied"), 1600);
+}
+
+// #16 Sliding Spring Pill Morph on Segmented Tabs
+function updateSegIndicator(container) {
+  if (!container) return;
+  const indicator = container.querySelector(".seg-indicator");
+  const active = container.querySelector(".active");
+  if (!indicator || !active) return;
+  indicator.style.width = `${active.offsetWidth}px`;
+  indicator.style.transform = `translateX(${active.offsetLeft}px)`;
+}
+
+function initAllSegIndicators() {
+  document.querySelectorAll("[data-segmented]").forEach((seg) => {
+    updateSegIndicator(seg);
+  });
+}
+
+// Light / Dark Theme Toggle (defaults to Warm Editorial Light)
+function initThemeToggle() {
+  const btn = document.getElementById("themeToggleBtn");
+  if (!btn) return;
+
+  function syncIcon() {
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    btn.innerHTML = `<i data-lucide="${isDark ? "sun" : "moon"}" class="icon-sm" aria-hidden="true"></i>`;
+    if (window.lucide) lucide.createIcons();
+  }
+
+  syncIcon();
+  btn.addEventListener("click", () => {
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    if (isDark) {
+      document.documentElement.removeAttribute("data-theme");
+      localStorage.setItem("muhisper_theme", "light");
+    } else {
+      document.documentElement.setAttribute("data-theme", "dark");
+      localStorage.setItem("muhisper_theme", "dark");
+    }
+    syncIcon();
+  });
+}
+
+// #11 Input Clear with Dissolve
+function initInputClear(inputEl, wrapId, btnId, onClearCallback) {
+  const wrap = document.getElementById(wrapId);
+  const btn = document.getElementById(btnId);
+  if (!inputEl || !wrap || !btn) return;
+
+  function sync() {
+    wrap.classList.toggle("has-value", inputEl.value.length > 0);
+  }
+  inputEl.addEventListener("input", sync);
+  sync();
+
+  btn.addEventListener("click", () => {
+    inputEl.classList.add("is-dissolving");
+    setTimeout(() => {
+      inputEl.value = "";
+      inputEl.classList.remove("is-dissolving");
+      sync();
+      inputEl.focus();
+      if (onClearCallback) onClearCallback();
+    }, 170);
+  });
+}
+
+// #1 Subtle 3D Tilt on Template Cards (desktop non-touch)
+function initTemplateTilt() {
+  if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) return;
+  document.querySelectorAll(".template-card").forEach((card) => {
+    card.addEventListener("mousemove", (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      const rx = (-y * 6).toFixed(2);
+      const ry = (x * 6).toFixed(2);
+      card.style.transform = `perspective(600px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-2px)`;
+    });
+    card.addEventListener("mouseleave", () => {
+      card.style.transform = "";
+    });
+  });
+}
+
+window.addEventListener("resize", () => initAllSegIndicators());
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(initAllSegIndicators);
 }
 
 // Fetch Backend Status
@@ -243,6 +391,7 @@ function initTabs() {
       tabSample.setAttribute("aria-selected", "true");
       panelSample.classList.remove("hidden");
     }
+    updateSegIndicator(tabMic.closest("[data-segmented]"));
   }
 
   tabMic.addEventListener("click", () => activateTab("mic"));
@@ -357,17 +506,27 @@ function initMic() {
       animFrameId = requestAnimationFrame(render);
       analyser.getByteFrequencyData(dataArray);
 
-      ctx.fillStyle = "#0b0f14";
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      ctx.fillStyle = isDark ? "#0d0f12" : "#f5f4f0";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      const barWidth = (canvas.width / bufferLength) * 1.8;
-      let x = 0;
+      const barWidth = Math.max(3, (canvas.width / bufferLength) * 1.45);
+      let x = 2;
 
       for (let i = 0; i < bufferLength; i++) {
-        const barHeight = Math.max(2, (dataArray[i] / 255) * canvas.height);
-        ctx.fillStyle = isRecording ? "#e11d48" : "#10b981";
-        ctx.fillRect(x, canvas.height - barHeight, barWidth, barHeight);
-        x += barWidth + 2;
+        const barHeight = Math.max(3, (dataArray[i] / 255) * (canvas.height - 6));
+        ctx.fillStyle = isRecording
+          ? (isDark ? "#f43f5e" : "#dc2626")
+          : (isDark ? "#14b8a6" : "#0f766e");
+        const y = (canvas.height - barHeight) / 2;
+        ctx.beginPath();
+        if (ctx.roundRect) {
+          ctx.roundRect(x, y, barWidth, barHeight, 3);
+        } else {
+          ctx.rect(x, y, barWidth, barHeight);
+        }
+        ctx.fill();
+        x += barWidth + 3;
       }
     }
     render();
@@ -461,6 +620,7 @@ function initTranscribe() {
 
     if (currentAudioSource === "mic") {
       if (!recordedBlob || recordedBlob.size < 500) {
+        triggerShake(transcribeBtn);
         showToast("Sila rakam suara terlebih dahulu menggunakan mikrofon.", "error");
         return;
       }
@@ -472,6 +632,7 @@ function initTranscribe() {
       formData.append("initial_prompt", promptHint);
     } else if (currentAudioSource === "meeting") {
       if (!window._meetingRecordedBlob) {
+        triggerShake(transcribeBtn);
         showToast("Sila rakam audio mesyuarat terlebih dahulu.", "error");
         return;
       }
@@ -483,6 +644,7 @@ function initTranscribe() {
       formData.append("initial_prompt", promptHint);
     } else if (currentAudioSource === "upload") {
       if (!uploadedFile) {
+        triggerShake(transcribeBtn);
         showToast("Sila pilih atau seret fail audio ke ruang muat naik terlebih dahulu.", "error");
         return;
       }
@@ -560,6 +722,7 @@ function initTranscribe() {
     viewSegmentsBtn.setAttribute("aria-selected", "true");
     viewRawBtn.classList.remove("active");
     viewRawBtn.setAttribute("aria-selected", "false");
+    updateSegIndicator(viewSegmentsBtn.closest("[data-segmented]"));
 
     segmentsContainer.classList.remove("hidden");
     rawTranscriptArea.classList.add("hidden");
@@ -570,6 +733,7 @@ function initTranscribe() {
     viewRawBtn.setAttribute("aria-selected", "true");
     viewSegmentsBtn.classList.remove("active");
     viewSegmentsBtn.setAttribute("aria-selected", "false");
+    updateSegIndicator(viewRawBtn.closest("[data-segmented]"));
 
     rawTranscriptArea.value = currentTranscript;
     rawTranscriptArea.classList.remove("hidden");
@@ -584,6 +748,7 @@ function initTranscribe() {
   copyTranscriptBtn.addEventListener("click", () => {
     if (!currentTranscript) return;
     navigator.clipboard.writeText(currentTranscript);
+    flashCopySuccess(copyTranscriptBtn);
     showToast("Transkripsi telah disalin ke papan keratan!");
   });
 
@@ -668,10 +833,10 @@ function renderMeetingAnalytics(analytics) {
   const names = speakers.map((s) => s.speaker);
 
   document.getElementById("analyticsSpeakerBadge").textContent = `${Math.max(1, speakers.length)} penutur`;
-  document.getElementById("kpiWpm").textContent = `${analytics.overall_wpm || 0} WPM`;
-  document.getElementById("kpiWords").textContent = String(analytics.total_words || 0);
-  document.getElementById("kpiDensity").textContent = `${analytics.speech_density_pct || 0}%`;
-  document.getElementById("kpiActions").textContent = String(actions.length);
+  popNumber(document.getElementById("kpiWpm"), `${analytics.overall_wpm || 0} WPM`);
+  popNumber(document.getElementById("kpiWords"), String(analytics.total_words || 0));
+  popNumber(document.getElementById("kpiDensity"), `${analytics.speech_density_pct || 0}%`);
+  popNumber(document.getElementById("kpiActions"), String(actions.length));
 
   const talkBar = document.getElementById("speakerTalkBar");
   const legend = document.getElementById("speakerLegend");
@@ -751,12 +916,12 @@ function renderSegmentsList() {
   }
 
   segmentsContainer.innerHTML = currentSegments
-    .map((seg) => {
+    .map((seg, idx) => {
       const spk = seg.speaker || "Speaker 1";
       const cls = speakerColorClass(spk, speakerOrder);
       const startSec = Number(seg.start || 0);
       return `
-        <div class="segment-row">
+        <div class="segment-row" style="--i: ${idx};">
           <div class="segment-meta">
             <button type="button" class="speaker-pill ${cls}" data-speaker="${escapeHtml(spk)}" title="Klik untuk tukar nama penutur">${escapeHtml(spk)}</button>
             <button type="button" class="segment-time" data-seek="${startSec}" title="Klik untuk main dari saat ini">${formatTime(seg.start)} - ${formatTime(seg.end)}</button>
@@ -836,7 +1001,7 @@ function formatTime(seconds) {
 
 function updateWordCount(text) {
   const words = text.trim() ? text.trim().split(/\s+/).length : 0;
-  wordCountBadge.textContent = `${words} patah perkataan`;
+  popNumber(wordCountBadge, `${words} patah perkataan`);
 }
 
 // AI Document Generation
@@ -844,6 +1009,7 @@ function initDocumentGeneration() {
   generateDocBtn.addEventListener("click", async () => {
     const transcriptToUse = rawTranscriptArea.value.trim() || currentTranscript.trim();
     if (!transcriptToUse) {
+      triggerShake(generateDocBtn);
       showToast("Sila transkripsi audio terlebih dahulu atau masukkan teks transkripsi.", "error");
       return;
     }
@@ -867,10 +1033,13 @@ function initDocumentGeneration() {
 
     generateDocBtn.disabled = true;
     docPreviewContainer.innerHTML = `
-      <div class="empty-placeholder empty-placeholder-lg">
-        <i data-lucide="loader-2" class="icon-lg spin" aria-hidden="true"></i>
-        <p class="empty-title">Menjana dokumen &amp; talking points...</p>
-        <p class="empty-desc">Menganalisis intisari teks menggunakan ${escapeHtml(providerBadgeText.textContent)}...</p>
+      <div class="skeleton-stack" aria-live="polite">
+        <p class="shimmer-text" style="font-size: 13px; font-weight: 600; margin-bottom: 4px;">Menjana dokumen &amp; talking points...</p>
+        <div class="skeleton-line sk-h"></div>
+        <div class="skeleton-line sk-w1"></div>
+        <div class="skeleton-line sk-w2"></div>
+        <div class="skeleton-line sk-w3"></div>
+        <div class="skeleton-line sk-w4"></div>
       </div>
     `;
     if (window.lucide) lucide.createIcons();
@@ -891,8 +1060,8 @@ function initDocumentGeneration() {
       currentGeneratedDoc = data.content;
       currentDocTitle = data.template || "Dokumen Taklimat";
 
-      // Render Markdown
-      docPreviewContainer.innerHTML = marked.parse(data.content);
+      // Render Markdown with blur-up reveal (#13)
+      docPreviewContainer.innerHTML = `<div class="doc-reveal">${marked.parse(data.content)}</div>`;
       docMetaBadge.textContent = `${data.template} • ${data.provider}`;
       docMetaBadge.classList.remove("hidden");
 
@@ -920,6 +1089,7 @@ function initDocumentGeneration() {
   copyDocBtn.addEventListener("click", () => {
     if (!currentGeneratedDoc) return;
     navigator.clipboard.writeText(currentGeneratedDoc);
+    flashCopySuccess(copyDocBtn);
     showToast("Dokumen telah disalin ke papan keratan!");
   });
 }
@@ -977,15 +1147,16 @@ function initExport() {
     .then((data) => {
       if (data && Array.isArray(data.terms) && data.terms.length > 0 && !initialPromptInput.value.trim()) {
         initialPromptInput.value = data.terms.join(", ");
+        initialPromptInput.dispatchEvent(new Event("input"));
       }
     })
     .catch(() => {});
 
   saveGlossaryBtn.addEventListener("click", async () => {
     const raw = initialPromptInput.value.trim();
-    const prevText = saveGlossaryBtn.textContent;
+    const prevText = "Simpan Glosari";
     saveGlossaryBtn.disabled = true;
-    saveGlossaryBtn.textContent = "Menyimpan...";
+    swapButtonLabel(saveGlossaryBtn, "Menyimpan...");
     try {
       const resp = await fetch("/api/glossary", {
         method: "POST",
@@ -995,15 +1166,18 @@ function initExport() {
       if (resp.ok) {
         const data = await resp.json();
         initialPromptInput.value = (data.terms || []).join(", ");
-        saveGlossaryBtn.textContent = "Disimpan";
-        setTimeout(() => { saveGlossaryBtn.textContent = prevText; }, 1600);
+        initialPromptInput.dispatchEvent(new Event("input"));
+        swapButtonLabel(saveGlossaryBtn, "Disimpan");
+        setTimeout(() => { swapButtonLabel(saveGlossaryBtn, prevText); }, 1600);
       } else {
-        saveGlossaryBtn.textContent = "Gagal";
-        setTimeout(() => { saveGlossaryBtn.textContent = prevText; }, 1600);
+        triggerShake(saveGlossaryBtn);
+        swapButtonLabel(saveGlossaryBtn, "Gagal");
+        setTimeout(() => { swapButtonLabel(saveGlossaryBtn, prevText); }, 1600);
       }
     } catch {
-      saveGlossaryBtn.textContent = "Gagal";
-      setTimeout(() => { saveGlossaryBtn.textContent = prevText; }, 1600);
+      triggerShake(saveGlossaryBtn);
+      swapButtonLabel(saveGlossaryBtn, "Gagal");
+      setTimeout(() => { swapButtonLabel(saveGlossaryBtn, prevText); }, 1600);
     } finally {
       saveGlossaryBtn.disabled = false;
     }
@@ -1018,7 +1192,7 @@ function initExport() {
 
   function renderStats(stats) {
     if (!stats) return;
-    statsBadge.textContent = `${stats.clip_count} klip (${stats.total_minutes} min)`;
+    popNumber(statsBadge, `${stats.clip_count} klip (${stats.total_minutes} min)`);
   }
 
   fetch("/api/dataset/stats")
@@ -1030,13 +1204,14 @@ function initExport() {
     const edited = rawTranscriptArea ? rawTranscriptArea.value.trim() : "";
     const text = edited || (currentTranscript || "").trim();
     if (!text) {
+      triggerShake(saveBtn);
       showToast("Tiada transkripsi untuk disimpan. Sila transkripsi audio dahulu.", "error");
       return;
     }
 
-    const prevText = saveBtn.textContent;
+    const prevText = "Simpan ke Dataset";
     saveBtn.disabled = true;
-    saveBtn.textContent = "Menyimpan...";
+    swapButtonLabel(saveBtn, "Menyimpan...");
     try {
       const resp = await fetch("/api/dataset/save", {
         method: "POST",
@@ -1049,15 +1224,17 @@ function initExport() {
       const data = await resp.json();
       if (resp.ok) {
         renderStats(data.stats);
-        saveBtn.textContent = "Disimpan!";
-        setTimeout(() => { saveBtn.textContent = prevText; }, 1600);
+        swapButtonLabel(saveBtn, "Disimpan");
+        setTimeout(() => { swapButtonLabel(saveBtn, prevText); }, 1600);
       } else {
+        triggerShake(saveBtn);
         showToast(data.detail || "Gagal menyimpan sampel dataset.", "error");
-        saveBtn.textContent = prevText;
+        swapButtonLabel(saveBtn, prevText);
       }
     } catch (err) {
+      triggerShake(saveBtn);
       showToast("Ralat sambungan semasa menyimpan dataset.", "error");
-      saveBtn.textContent = prevText;
+      swapButtonLabel(saveBtn, prevText);
     } finally {
       saveBtn.disabled = false;
     }

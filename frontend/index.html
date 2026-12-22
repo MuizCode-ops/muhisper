@@ -4,6 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Muhisper | Malaysian Speech-to-Text Studio</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('muhisper_theme');
+        if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+      } catch (e) {}
+    })();
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js" defer></script>
   <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,12 +33,12 @@
       </div>
 
       <div class="header-actions">
-        <button id="openHistoryBtn" type="button" class="btn btn-secondary">
+        <button id="openHistoryBtn" type="button" class="btn btn-secondary header-nav-link">
           <i data-lucide="archive" class="icon-sm" aria-hidden="true"></i>
           <span>Sejarah</span>
         </button>
 
-        <a href="/review" class="btn btn-accent-subtle">
+        <a href="/review" class="btn btn-accent-subtle header-nav-link">
           <i data-lucide="headphones" class="icon-sm" aria-hidden="true"></i>
           <span>Semak Audio</span>
         </a>
@@ -40,7 +48,11 @@
           <span id="deviceText">CPU</span>
         </div>
 
-        <button id="openSettingsBtn" type="button" class="btn btn-secondary">
+        <button id="themeToggleBtn" type="button" class="btn btn-ghost btn-icon" title="Tukar tema Cerah / Gelap" aria-label="Tukar tema Cerah atau Gelap">
+          <i data-lucide="moon" class="icon-sm" aria-hidden="true"></i>
+        </button>
+
+        <button id="openSettingsBtn" type="button" class="btn btn-secondary header-nav-link">
           <i data-lucide="sliders-horizontal" class="icon-sm" aria-hidden="true"></i>
           <span>Tetapan AI</span>
         </button>
@@ -77,16 +89,26 @@
           </div>
         </div>
 
-        <label class="checkbox-label">
-          <input type="checkbox" id="timestampsToggle" checked>
+        <label class="craft-check">
+          <input type="checkbox" id="timestampsToggle" class="craft-check-input" checked>
+          <span class="craft-check-box" aria-hidden="true">
+            <svg width="12" height="12" viewBox="0 0 16 16">
+              <path class="craft-check-path" d="M3.2 8.4L6.4 11.6L12.8 4.4"></path>
+            </svg>
+          </span>
           <span>Cap Masa</span>
         </label>
       </div>
 
       <div class="glossary-row">
         <label for="initialPromptInput" class="field-label">Glosari</label>
-        <input type="text" id="initialPromptInput" class="control-input" placeholder="Nama khas, akronim, atau istilah tempatan (cth: PBAPP, VITSM, Muiz, KKM, la, kan)...">
-        <button type="button" id="saveGlossaryBtn" class="btn btn-secondary">Simpan Glosari</button>
+        <div class="input-clear-wrap" id="glossaryClearWrap">
+          <input type="text" id="initialPromptInput" class="control-input" placeholder="Nama khas, akronim, atau istilah tempatan (cth: PBAPP, VITSM, Muiz, KKM, la, kan)...">
+          <button type="button" id="clearGlossaryBtn" class="input-clear-btn" aria-label="Kosongkan glosari">&times;</button>
+        </div>
+        <button type="button" id="saveGlossaryBtn" class="btn btn-secondary">
+          <span class="btn-label-swap">Simpan Glosari</span>
+        </button>
       </div>
     </section>
 
@@ -103,7 +125,8 @@
               <i data-lucide="mic" class="icon-sm" aria-hidden="true"></i>
               Sumber Audio
             </h2>
-            <div class="segmented" role="tablist" aria-label="Mod input audio">
+            <div class="segmented" role="tablist" aria-label="Mod input audio" data-segmented>
+              <span class="seg-indicator" aria-hidden="true"></span>
               <button id="tabMic" type="button" role="tab" aria-selected="true" class="tab-btn active">Mikrofon</button>
               <button id="tabMeeting" type="button" role="tab" aria-selected="false" class="tab-btn">Mesyuarat</button>
               <button id="tabLive" type="button" role="tab" aria-selected="false" class="tab-btn">Live</button>
@@ -126,7 +149,7 @@
               <p id="recordStatus" class="record-status">Tekan butang untuk mula merakam suara</p>
             </div>
 
-            <canvas id="visualizerCanvas" width="360" height="42" class="visualizer" aria-label="Visual gelombang suara"></canvas>
+            <canvas id="visualizerCanvas" width="360" height="44" class="visualizer" aria-label="Visual gelombang suara"></canvas>
 
             <div id="micAudioContainer" class="hidden audio-review-box">
               <audio id="micAudio" controls></audio>
@@ -152,8 +175,13 @@
               <p class="sample-desc">
                 Pilih tab panggilan atau <strong>Entire Screen</strong> dan tandakan <strong>Share audio</strong>. Audio panggilan dan mikrofon anda digabungkan secara setempat.
               </p>
-              <label class="checkbox-label">
-                <input type="checkbox" id="meetingIncludeMic" checked>
+              <label class="craft-check">
+                <input type="checkbox" id="meetingIncludeMic" class="craft-check-input" checked>
+                <span class="craft-check-box" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 16 16">
+                    <path class="craft-check-path" d="M3.2 8.4L6.4 11.6L12.8 4.4"></path>
+                  </svg>
+                </span>
                 <span>Sertakan mikrofon saya (rakam kedua-dua pihak)</span>
               </label>
             </div>
@@ -232,7 +260,7 @@
           <!-- TRANSCRIBE CTA -->
           <button id="transcribeBtn" type="button" class="btn btn-primary btn-lg">
             <i data-lucide="play" class="icon-sm" aria-hidden="true"></i>
-            <span>Mula Transkripsi Audio</span>
+            <span class="btn-label-swap">Mula Transkripsi Audio</span>
           </button>
 
           <!-- PROGRESS BAR -->
@@ -240,7 +268,7 @@
             <div class="progress-row">
               <span class="inline-row">
                 <i data-lucide="loader-2" class="icon-sm spin" aria-hidden="true"></i>
-                <span id="transcribeStatusMsg">Memproses pertuturan dengan Muhisper...</span>
+                <span id="transcribeStatusMsg" class="shimmer-text">Memproses pertuturan dengan Muhisper...</span>
               </span>
               <span id="transcribeElapsed" class="mono meta-muted">0.0s</span>
             </div>
@@ -267,13 +295,19 @@
                 <span>Baiki Teks</span>
               </button>
               <button id="copyTranscriptBtn" type="button" class="btn btn-ghost btn-icon" title="Salin Transkripsi" aria-label="Salin Transkripsi">
-                <i data-lucide="copy" class="icon-sm" aria-hidden="true"></i>
+                <span class="icon-swap-wrap" aria-hidden="true">
+                  <i data-lucide="copy" class="swap-default"></i>
+                  <svg class="swap-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 8.5L6.5 12L13 4.5"></path>
+                  </svg>
+                </span>
               </button>
             </div>
           </div>
 
           <div class="view-bar">
-            <div class="segmented" role="tablist" aria-label="Paparan transkripsi">
+            <div class="segmented" role="tablist" aria-label="Paparan transkripsi" data-segmented>
+              <span class="seg-indicator" aria-hidden="true"></span>
               <button id="viewSegmentsBtn" type="button" role="tab" aria-selected="true" class="view-btn active">Cap Masa</button>
               <button id="viewRawBtn" type="button" role="tab" aria-selected="false" class="view-btn">Sunting Teks</button>
             </div>
@@ -296,7 +330,9 @@
               <span id="datasetStatsBadge" class="dataset-stat">0 klip (0.0 min)</span>
             </div>
             <div class="action-cluster">
-              <button type="button" id="saveDatasetBtn" class="btn btn-accent-subtle">Simpan ke Dataset</button>
+              <button type="button" id="saveDatasetBtn" class="btn btn-accent-subtle">
+                <span class="btn-label-swap">Simpan ke Dataset</span>
+              </button>
               <a id="exportDatasetLink" href="/api/dataset/export-zip" class="btn btn-secondary">Eksport .zip</a>
             </div>
           </div>
@@ -360,7 +396,7 @@
               <p class="panel-sub">Rumuskan transkripsi kepada minit mesyuarat, nota taklimat, atau talking points</p>
             </div>
 
-            <div id="providerBadge" class="mono-badge inline-row">
+            <div id="providerBadge" class="mono-badge">
               <i data-lucide="cpu" class="icon-sm" aria-hidden="true"></i>
               <span id="providerBadgeText">Enjin Tempatan</span>
             </div>
@@ -403,9 +439,9 @@
             <input type="text" id="customPromptInput" class="control-input" placeholder="Cth: Sediakan draf emel rasmi kepada pengarah mengenai keputusan mesyuarat...">
           </div>
 
-          <button id="generateDocBtn" type="button" class="btn btn-accent-subtle btn-lg">
+          <button id="generateDocBtn" type="button" class="btn btn-primary btn-lg">
             <i data-lucide="file-plus" class="icon-sm" aria-hidden="true"></i>
-            <span>Jana Dokumen Sekarang</span>
+            <span class="btn-label-swap">Jana Dokumen Sekarang</span>
           </button>
         </section>
 
@@ -424,7 +460,12 @@
               <button id="exportPdfBtn" type="button" class="btn btn-secondary" disabled>PDF</button>
               <button id="exportMdBtn" type="button" class="btn btn-secondary" disabled>MD</button>
               <button id="copyDocBtn" type="button" class="btn btn-ghost btn-icon" title="Salin Dokumen" aria-label="Salin Dokumen" disabled>
-                <i data-lucide="copy" class="icon-sm" aria-hidden="true"></i>
+                <span class="icon-swap-wrap" aria-hidden="true">
+                  <i data-lucide="copy" class="swap-default"></i>
+                  <svg class="swap-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 8.5L6.5 12L13 4.5"></path>
+                  </svg>
+                </span>
               </button>
             </div>
           </div>
@@ -517,17 +558,21 @@
       </div>
 
       <div class="drawer-search-row">
-        <input type="text" id="historySearchInput" class="control-input drawer-search-input" aria-label="Cari sejarah mesyuarat" placeholder="Cari tajuk, transkripsi, atau minit lepas...">
+        <div class="input-clear-wrap" id="historyClearWrap">
+          <input type="text" id="historySearchInput" class="control-input" aria-label="Cari sejarah mesyuarat" placeholder="Cari tajuk, transkripsi, atau minit lepas...">
+          <button type="button" id="clearHistoryBtn" class="input-clear-btn" aria-label="Kosongkan carian">&times;</button>
+        </div>
       </div>
 
       <div id="historyList" class="history-list custom-scroll"></div>
     </div>
   </div>
 
-  <!-- Toast Notification -->
-  <div id="toast" class="hidden toast-bar" role="status" aria-live="polite">
+  <!-- Spring Toast Notification (#17) -->
+  <div id="toast" class="toast-bar" role="status" aria-live="polite">
     <i data-lucide="info" class="icon-sm toast-icon" aria-hidden="true"></i>
     <span id="toastMsg">Pemberitahuan</span>
+    <span class="toast-progress" aria-hidden="true"></span>
   </div>
 
   <script src="app.js" defer></script>
