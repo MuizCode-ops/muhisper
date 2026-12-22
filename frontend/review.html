@@ -245,7 +245,7 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 16px;
+      gap: 20px;
       padding-top: 4px;
     }
 
@@ -253,13 +253,15 @@
       font-family: 'Instrument Serif', Georgia, serif;
       font-size: clamp(2rem, 4.2vw, 2.75rem);
       font-weight: 400;
-      letter-spacing: -0.02em;
-      line-height: 1.08;
+      letter-spacing: 0.018em;
+      word-spacing: 0.08em;
+      line-height: 1.12;
       color: var(--text);
     }
     .hero-title em {
       font-style: italic;
       color: var(--accent);
+      padding: 0 0.1em;
     }
 
     .hero-controls {
@@ -709,7 +711,7 @@
     }
   </style>
 </head>
-<body>
+<body data-page="review">
   <header class="site-header">
     <div class="header-inner">
       <div class="brand">
@@ -718,17 +720,19 @@
           <span class="brand-name">Muhisper</span>
         </a>
         <span class="crumb-sep" aria-hidden="true">/</span>
-        <span class="crumb-current">Semak Audio</span>
+        <span class="crumb-current" data-i18n="nav_review">Semak Audio</span>
       </div>
 
       <div class="header-actions">
         <div class="quiet-stats mono">
-          <span><strong id="statApproved">0</strong> sah</span>
+          <span><strong id="statApproved">0</strong> <span data-i18n="review_stat_approved">sah</span></span>
           <span>&middot;</span>
-          <span><strong id="statPending">0</strong> tunggu</span>
+          <span><strong id="statPending">0</strong> <span data-i18n="review_stat_pending">tunggu</span></span>
           <span>&middot;</span>
           <span id="statMinutes">0.0 min</span>
         </div>
+
+        <button id="uiLangToggleBtn" type="button" class="btn btn-quiet mono" style="font-size: 11.5px; font-weight: 600; min-width: 38px;" aria-label="Switch UI language to English" title="Switch to English">EN</button>
 
         <button id="themeToggleBtn" type="button" class="btn btn-quiet btn-icon" title="Tukar tema Cerah / Gelap" aria-label="Tukar tema Cerah atau Gelap">
           <svg id="themeIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -736,14 +740,14 @@
           </svg>
         </button>
 
-        <a id="exportZipBtn" href="/api/dataset/export-zip" class="btn btn-primary btn-pill disabled" aria-disabled="true" tabindex="-1">Eksport .zip</a>
+        <a id="exportZipBtn" href="/api/dataset/export-zip" class="btn btn-primary btn-pill disabled" aria-disabled="true" tabindex="-1" data-i18n="btn_export_zip">Eksport .zip</a>
       </div>
     </div>
   </header>
 
   <main class="studio-shell">
     <section class="hero-strip" aria-label="Pilih sumber dataset">
-      <h1 class="hero-title">Semak audio, latih <em>model</em> anda.</h1>
+      <h1 class="hero-title" data-i18n-html="hero_review_html">Semak audio, latih <em>model</em> anda.</h1>
 
       <div class="hero-controls">
         <select id="datasetSelect" class="pill-select" aria-label="Sumber dataset untuk dimuat turun">
@@ -752,7 +756,7 @@
           <option value="mjwong/SASRBench-v1">SASRBench Singlish / Manglish</option>
         </select>
 
-        <button id="fetchMoreBtn" type="button" class="btn btn-secondary btn-pill">Muat Turun +20 Klip</button>
+        <button id="fetchMoreBtn" type="button" class="btn btn-secondary btn-pill" data-i18n="review_fetch_more">Muat Turun +20 Klip</button>
       </div>
     </section>
 
@@ -763,14 +767,14 @@
         </div>
 
         <div id="loadingState" class="state-box visible">
-          <h2>Memuatkan barisan audio...</h2>
-          <p>Mengambil senarai klip Melayu dan Manglish dari pelayan tempatan.</p>
+          <h2 data-i18n="review_loading_title">Memuatkan barisan audio...</h2>
+          <p data-i18n="review_loading_desc">Mengambil senarai klip Melayu dan Manglish dari pelayan tempatan.</p>
         </div>
 
         <div id="errorState" class="state-box">
-          <h2>Gagal memuatkan barisan</h2>
-          <p id="errorMessage">Pastikan pelayan Muhisper sedang berjalan pada port 8000.</p>
-          <button id="retryQueueBtn" type="button" class="btn btn-secondary btn-pill">Cuba Lagi</button>
+          <h2 data-i18n="review_error_title">Gagal memuatkan barisan</h2>
+          <p id="errorMessage" data-i18n="review_error_desc">Pastikan pelayan Muhisper sedang berjalan pada port 8000.</p>
+          <button id="retryQueueBtn" type="button" class="btn btn-secondary btn-pill" data-i18n="btn_retry">Cuba Lagi</button>
         </div>
 
         <div id="editorBody" class="review-body" style="display: none;">
@@ -794,7 +798,7 @@
                     <path class="craft-check-path" d="M3.2 8.4L6.4 11.6L12.8 4.4"></path>
                   </svg>
                 </span>
-                <span>Auto-main</span>
+                <span data-i18n="review_autoplay">Auto-main</span>
               </label>
             </div>
           </div>
@@ -806,8 +810,8 @@
 
             <div class="player-controls">
               <div class="player-left">
-                <button id="playPauseBtn" type="button" class="btn btn-primary btn-pill">Main</button>
-                <button id="replayBtn" type="button" class="btn btn-quiet">Ulang</button>
+                <button id="playPauseBtn" type="button" class="btn btn-primary btn-pill" data-i18n="review_play">Main</button>
+                <button id="replayBtn" type="button" class="btn btn-quiet" data-i18n="review_replay">Ulang</button>
                 <span id="timeReadout" class="time-readout mono">0:00 / 0:00</span>
               </div>
 
@@ -823,37 +827,37 @@
 
           <div class="editor-section">
             <div class="editor-header">
-              <label for="transcriptInput" class="editor-label">Transkripsi (sunting jika perlu)</label>
+              <label for="transcriptInput" class="editor-label" data-i18n="review_editor_label">Transkripsi (sunting jika perlu)</label>
               <div class="editor-hints">
-                <span id="editedTag" class="edited-tag">Disunting</span>
-                <button id="resetDraftBtn" type="button" class="link-btn">Set semula draf</button>
+                <span id="editedTag" class="edited-tag" data-i18n="review_edited">Disunting</span>
+                <button id="resetDraftBtn" type="button" class="link-btn" data-i18n="review_reset_draft">Set semula draf</button>
               </div>
             </div>
-            <textarea id="transcriptInput" spellcheck="false" placeholder="Dengar audio dan sahkan transkripsi di sini..."></textarea>
+            <textarea id="transcriptInput" spellcheck="false" data-i18n-placeholder="review_transcript_placeholder" placeholder="Dengar audio dan sahkan transkripsi di sini..."></textarea>
           </div>
 
           <div class="action-bar">
             <div class="action-primary-group">
-              <button id="approveBtn" type="button" class="btn btn-primary btn-pill">Sahkan &amp; Seterusnya</button>
-              <button id="skipBtn" type="button" class="btn btn-secondary btn-pill">Langkau</button>
+              <button id="approveBtn" type="button" class="btn btn-primary btn-pill" data-i18n="review_approve">Sahkan &amp; Seterusnya</button>
+              <button id="skipBtn" type="button" class="btn btn-secondary btn-pill" data-i18n="review_skip">Langkau</button>
             </div>
-            <button id="undoBtn" type="button" class="btn btn-quiet" disabled>Buat Asal</button>
+            <button id="undoBtn" type="button" class="btn btn-quiet" disabled data-i18n="review_undo">Buat Asal</button>
           </div>
 
           <div class="shortcut-bar">
-            <span><kbd>Ctrl</kbd>+<kbd>Space</kbd> Main / Jeda</span>
-            <span><kbd>Ctrl</kbd>+<kbd>Enter</kbd> Sah</span>
-            <span><kbd>Alt</kbd>+<kbd>S</kbd> Langkau</span>
-            <span><kbd>Ctrl</kbd>+<kbd>Z</kbd> Buat Asal</span>
+            <span><kbd>Ctrl</kbd>+<kbd>Space</kbd> <span data-i18n="review_shortcut_play">Main / Jeda</span></span>
+            <span><kbd>Ctrl</kbd>+<kbd>Enter</kbd> <span data-i18n="review_shortcut_approve">Sah</span></span>
+            <span><kbd>Alt</kbd>+<kbd>S</kbd> <span data-i18n="review_shortcut_skip">Langkau</span></span>
+            <span><kbd>Ctrl</kbd>+<kbd>Z</kbd> <span data-i18n="review_shortcut_undo">Buat Asal</span></span>
           </div>
         </div>
 
         <div id="emptyState" class="state-box">
-          <h2>Semua klip telah disemak</h2>
-          <p id="emptyMessage">Muat turun dataset .zip untuk Google Colab atau tarik 20 klip baharu.</p>
+          <h2 data-i18n="review_empty_title">Semua klip telah disemak</h2>
+          <p id="emptyMessage" data-i18n="review_empty_desc">Muat turun dataset .zip untuk Google Colab atau tarik 20 klip baharu.</p>
           <div style="display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; justify-content: center;">
-            <button id="emptyFetchBtn" type="button" class="btn btn-secondary btn-pill">Muat Turun +20 Klip</button>
-            <a id="emptyExportBtn" href="/api/dataset/export-zip" class="btn btn-primary btn-pill">Eksport .zip</a>
+            <button id="emptyFetchBtn" type="button" class="btn btn-secondary btn-pill" data-i18n="review_fetch_more">Muat Turun +20 Klip</button>
+            <a id="emptyExportBtn" href="/api/dataset/export-zip" class="btn btn-primary btn-pill" data-i18n="btn_export_zip">Eksport .zip</a>
           </div>
         </div>
       </section>
@@ -861,15 +865,15 @@
       <aside class="studio-card queue-rail" aria-label="Senarai barisan audio">
         <div class="rail-header">
           <div class="rail-title-row">
-            <span class="rail-title">Barisan</span>
+            <span class="rail-title" data-i18n="review_queue_title">Barisan</span>
             <span id="railCount" class="mono" style="font-size: 11.5px; color: var(--text-dim);">0 / 0</span>
           </div>
           <div class="segmented segmented-rail" role="tablist" aria-label="Tapis barisan klip" data-segmented>
             <span class="seg-indicator" aria-hidden="true"></span>
-            <button type="button" role="tab" aria-selected="true" class="filter-tab active" data-filter="pending">Tunggu</button>
-            <button type="button" role="tab" aria-selected="false" class="filter-tab" data-filter="approved">Sah</button>
-            <button type="button" role="tab" aria-selected="false" class="filter-tab" data-filter="skipped">Langkau</button>
-            <button type="button" role="tab" aria-selected="false" class="filter-tab" data-filter="all">Semua</button>
+            <button type="button" role="tab" aria-selected="true" class="filter-tab active" data-filter="pending" data-i18n="review_filter_pending">Tunggu</button>
+            <button type="button" role="tab" aria-selected="false" class="filter-tab" data-filter="approved" data-i18n="review_filter_approved">Sah</button>
+            <button type="button" role="tab" aria-selected="false" class="filter-tab" data-filter="skipped" data-i18n="review_filter_skipped">Langkau</button>
+            <button type="button" role="tab" aria-selected="false" class="filter-tab" data-filter="all" data-i18n="review_filter_all">Semua</button>
           </div>
         </div>
         <div id="queueList" class="queue-list"></div>
@@ -882,12 +886,14 @@
     <span class="toast-progress" aria-hidden="true"></span>
   </div>
 
+  <script src="i18n.js"></script>
   <script>
-    const STATUS_LABEL = {
-      pending: 'menunggu',
-      approved: 'disahkan',
-      skipped: 'dilangkau',
-    };
+    function tr(k, fb) { return window.MuhisperI18n ? window.MuhisperI18n.t(k, fb) : fb; }
+    function getStatusLabel(st) {
+      if (st === 'approved') return tr('status_approved', 'disahkan');
+      if (st === 'skipped') return tr('status_skipped', 'dilangkau');
+      return tr('status_pending', 'menunggu');
+    }
 
     const state = {
       items: [],
@@ -1101,7 +1107,7 @@
       const audioUrl = `/api/review/audio/${encodeURIComponent(item.audio_file)}`;
       audioEl.src = audioUrl;
       audioEl.playbackRate = state.speed;
-      playPauseBtn.textContent = 'Main';
+      playPauseBtn.textContent = tr('review_play', 'Main');
       loadWaveform(audioUrl);
 
       if (shouldAutoPlay) {
@@ -1123,7 +1129,7 @@
       document.getElementById('clipId').textContent = item.id;
       const badge = document.getElementById('clipStatusBadge');
       badge.className = `badge badge-${item.status}`;
-      badge.textContent = STATUS_LABEL[item.status] || item.status;
+      badge.textContent = getStatusLabel(item.status);
 
       document.getElementById('clipMetaInfo').textContent = `${item.duration_s}s · ${item.source}`;
       langSelect.value = item.language || 'ms';
@@ -1149,7 +1155,7 @@
         div.style.textAlign = 'center';
         div.style.fontSize = '12.5px';
         div.style.color = 'var(--text-dim)';
-        div.textContent = 'Tiada klip dalam tapisan ini.';
+        div.textContent = tr('review_queue_empty', 'Tiada klip dalam tapisan ini.');
         queueList.appendChild(div);
         return;
       }
@@ -1249,10 +1255,10 @@
       if (!audioEl.paused) state.rafId = requestAnimationFrame(tickWaveform);
     }
 
-    audioEl.addEventListener('play', () => { playPauseBtn.textContent = 'Jeda'; cancelAnimationFrame(state.rafId); state.rafId = requestAnimationFrame(tickWaveform); });
-    audioEl.addEventListener('pause', () => { playPauseBtn.textContent = 'Main'; cancelAnimationFrame(state.rafId); tickWaveform(); });
+    audioEl.addEventListener('play', () => { playPauseBtn.textContent = tr('review_pause', 'Jeda'); cancelAnimationFrame(state.rafId); state.rafId = requestAnimationFrame(tickWaveform); });
+    audioEl.addEventListener('pause', () => { playPauseBtn.textContent = tr('review_play', 'Main'); cancelAnimationFrame(state.rafId); tickWaveform(); });
     audioEl.addEventListener('loadedmetadata', () => { timeReadout.textContent = `0:00 / ${fmtTime(audioEl.duration)}`; drawWaveform(0); });
-    audioEl.addEventListener('ended', () => { playPauseBtn.textContent = 'Main'; drawWaveform(1); });
+    audioEl.addEventListener('ended', () => { playPauseBtn.textContent = tr('review_play', 'Main'); drawWaveform(1); });
 
     waveformWrap.addEventListener('click', (e) => {
       if (!audioEl.duration) return;
@@ -1374,7 +1380,7 @@
       } catch (err) {
         showToast(err.message || 'Gagal memuat turun klip tambahan');
       } finally {
-        btns.forEach((b) => { b.disabled = false; b.textContent = 'Muat Turun +20 Klip'; });
+        btns.forEach((b) => { b.disabled = false; b.textContent = tr('review_fetch_more', 'Muat Turun +20 Klip'); });
       }
     }
 
@@ -1412,6 +1418,17 @@
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(initAllSegIndicators);
     }
+
+    window.addEventListener('muhisper:langchange', () => {
+      initAllSegIndicators();
+      renderWorkspace();
+      renderQueueList();
+      if (audioEl.paused) playPauseBtn.textContent = tr('review_play', 'Main');
+      else playPauseBtn.textContent = tr('review_pause', 'Jeda');
+      const expBtn = document.getElementById('exportZipBtn');
+      const cnt = state.datasetStats.clip_count || 0;
+      if (expBtn) expBtn.textContent = cnt > 0 ? `${tr('btn_export_zip', 'Eksport .zip')} (${cnt})` : tr('btn_export_zip', 'Eksport .zip');
+    });
 
     loadQueue();
   </script>

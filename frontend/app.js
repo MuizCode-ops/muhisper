@@ -298,6 +298,13 @@ function initOptionsDrawer() {
 }
 
 window.addEventListener("resize", () => initAllSegIndicators());
+window.addEventListener("muhisper:langchange", () => {
+  initAllSegIndicators();
+  updateWordCount(currentTranscript || "");
+  if (typeof providerSelect !== "undefined" && providerSelect) {
+    updateSettingsVisibility(providerSelect.value);
+  }
+});
 if (document.fonts && document.fonts.ready) {
   document.fonts.ready.then(initAllSegIndicators);
 }
@@ -347,7 +354,7 @@ function updateSettingsVisibility(provider) {
     customLlmConfig.classList.remove("hidden");
     providerBadgeText.textContent = provider === "ollama" ? "Ollama Local" : "OpenAI";
   } else {
-    providerBadgeText.textContent = "Enjin Tempatan";
+    providerBadgeText.textContent = window.MuhisperI18n ? window.MuhisperI18n.t("provider_local", "Enjin Tempatan") : "Enjin Tempatan";
   }
 }
 
@@ -1046,7 +1053,8 @@ function formatTime(seconds) {
 
 function updateWordCount(text) {
   const words = text.trim() ? text.trim().split(/\s+/).length : 0;
-  popNumber(wordCountBadge, `${words} patah perkataan`);
+  const unit = window.MuhisperI18n ? window.MuhisperI18n.t("word_unit", "perkataan") : "perkataan";
+  popNumber(wordCountBadge, `${words} ${unit}`);
 }
 
 // AI Document Generation

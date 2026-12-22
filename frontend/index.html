@@ -19,7 +19,7 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-page="main">
 
   <!-- Borderless Minimalist Header -->
   <header class="site-header">
@@ -32,15 +32,17 @@
       <nav class="header-actions" aria-label="Navigasi utama">
         <button id="openHistoryBtn" type="button" class="nav-link">
           <i data-lucide="archive" class="icon-sm" aria-hidden="true"></i>
-          <span>Sejarah</span>
+          <span data-i18n="nav_history">Sejarah</span>
         </button>
 
         <a href="/review" class="nav-link">
           <i data-lucide="headphones" class="icon-sm" aria-hidden="true"></i>
-          <span>Semak Audio</span>
+          <span data-i18n="nav_review">Semak Audio</span>
         </a>
 
         <span class="nav-divider" aria-hidden="true"></span>
+
+        <button id="uiLangToggleBtn" type="button" class="btn btn-quiet mono" style="font-size: 11.5px; font-weight: 600; min-width: 38px;" aria-label="Switch UI language to English" title="Switch to English">EN</button>
 
         <button id="themeToggleBtn" type="button" class="btn btn-quiet btn-icon" title="Tukar tema Cerah / Gelap" aria-label="Tukar tema Cerah atau Gelap">
           <i data-lucide="moon" class="icon-sm" aria-hidden="true"></i>
@@ -58,27 +60,27 @@
 
     <!-- Editorial Hero + Compact Pill Controls -->
     <section class="hero-strip" aria-label="Pengenalan dan pilihan model">
-      <h1 class="hero-title">Suara anda, jadi <em>nota tersusun</em>.</h1>
+      <h1 class="hero-title" data-i18n-html="hero_main_html">Suara anda, jadi <em>nota tersusun</em>.</h1>
 
       <div class="hero-controls">
         <select id="modelSelect" class="pill-select model-select" aria-label="Pilih model transkripsi">
-          <option value="auto" selected>Auto (Pintar)</option>
-          <option value="my-malaysian-whisper-lora">Muhisper LoRA (Model Tersuai)</option>
-          <option value="SeamlessX/malaysian-faster-whisper-large-v3-turbo-v3-ct2">Malaysian Whisper Large-v3 Turbo</option>
-          <option value="SeamlessX/malaysian-faster-whisper-small-v3-ct2">Malaysian Whisper Small v3 (Pantas)</option>
-          <option value="salvestr0/kodavoice-singlish">KodaVoice Singlish / Manglish</option>
-          <option value="mjwong/whisper-large-v3-turbo-singlish">Whisper Large-v3 Turbo Singlish</option>
-          <option value="mesolitica/malaysian-whisper-base">Malaysian Whisper Base (Ringan)</option>
+          <option value="auto" selected data-i18n="model_auto">Auto (Pintar)</option>
+          <option value="my-malaysian-whisper-lora" data-i18n="model_lora">Muhisper LoRA (Model Tersuai)</option>
+          <option value="SeamlessX/malaysian-faster-whisper-large-v3-turbo-v3-ct2" data-i18n="model_large">Malaysian Whisper Large-v3 Turbo</option>
+          <option value="SeamlessX/malaysian-faster-whisper-small-v3-ct2" data-i18n="model_small">Malaysian Whisper Small v3 (Pantas)</option>
+          <option value="salvestr0/kodavoice-singlish" data-i18n="model_koda">KodaVoice Singlish / Manglish</option>
+          <option value="mjwong/whisper-large-v3-turbo-singlish" data-i18n="model_singlish">Whisper Large-v3 Turbo Singlish</option>
+          <option value="mesolitica/malaysian-whisper-base" data-i18n="model_base">Malaysian Whisper Base (Ringan)</option>
         </select>
 
         <select id="languageSelect" class="pill-select lang-select" aria-label="Pilih bahasa">
           <option value="ms" selected>Bahasa Melayu</option>
           <option value="en">English</option>
-          <option value="auto">Auto</option>
+          <option value="auto" data-i18n="lang_auto">Auto</option>
         </select>
 
         <button id="toggleOptionsBtn" type="button" class="pill-toggle options-toggle" aria-expanded="false" aria-controls="audioOptionsDrawer">
-          <span>Glosari &amp; Opsyen</span>
+          <span data-i18n="options_toggle">Glosari &amp; Opsyen</span>
           <i data-lucide="chevron-down" class="icon-sm options-chevron" aria-hidden="true"></i>
         </button>
       </div>
@@ -87,13 +89,13 @@
       <div id="audioOptionsDrawer" class="options-drawer hidden">
         <div class="options-drawer-inner">
           <div class="glossary-group">
-            <label for="initialPromptInput" class="subtle-label">Glosari</label>
+            <label for="initialPromptInput" class="subtle-label" data-i18n="glossary_label">Glosari</label>
             <div class="input-clear-wrap" id="glossaryClearWrap">
-              <input type="text" id="initialPromptInput" class="control-input" placeholder="Nama khas, akronim, istilah (cth: PBAPP, Muiz, KKM, la, kan)...">
+              <input type="text" id="initialPromptInput" class="control-input" data-i18n-placeholder="glossary_placeholder" placeholder="Nama khas, akronim, istilah (cth: PBAPP, Muiz, KKM, la, kan)...">
               <button type="button" id="clearGlossaryBtn" class="input-clear-btn" aria-label="Kosongkan glosari">&times;</button>
             </div>
             <button type="button" id="saveGlossaryBtn" class="btn btn-secondary">
-              <span class="btn-label-swap">Simpan</span>
+              <span class="btn-label-swap" data-i18n="btn_save">Simpan</span>
             </button>
           </div>
 
@@ -104,7 +106,7 @@
                 <path class="craft-check-path" d="M3.2 8.4L6.4 11.6L12.8 4.4"></path>
               </svg>
             </span>
-            <span>Papar cap masa</span>
+            <span data-i18n="opt_timestamps">Papar cap masa</span>
           </label>
         </div>
       </div>
@@ -115,11 +117,11 @@
       <div class="capture-top">
         <div class="segmented" role="tablist" aria-label="Mod input audio" data-segmented>
           <span class="seg-indicator" aria-hidden="true"></span>
-          <button id="tabMic" type="button" role="tab" aria-selected="true" class="tab-btn active">Mikrofon</button>
-          <button id="tabMeeting" type="button" role="tab" aria-selected="false" class="tab-btn">Mesyuarat</button>
-          <button id="tabLive" type="button" role="tab" aria-selected="false" class="tab-btn">Live</button>
-          <button id="tabUpload" type="button" role="tab" aria-selected="false" class="tab-btn">Fail</button>
-          <button id="tabSample" type="button" role="tab" aria-selected="false" class="tab-btn">Demo</button>
+          <button id="tabMic" type="button" role="tab" aria-selected="true" class="tab-btn active" data-i18n="tab_mic">Mikrofon</button>
+          <button id="tabMeeting" type="button" role="tab" aria-selected="false" class="tab-btn" data-i18n="tab_meeting">Mesyuarat</button>
+          <button id="tabLive" type="button" role="tab" aria-selected="false" class="tab-btn" data-i18n="tab_live">Live</button>
+          <button id="tabUpload" type="button" role="tab" aria-selected="false" class="tab-btn" data-i18n="tab_upload">Fail</button>
+          <button id="tabSample" type="button" role="tab" aria-selected="false" class="tab-btn" data-i18n="tab_sample">Demo</button>
         </div>
       </div>
 
@@ -135,7 +137,7 @@
 
           <div class="record-copy">
             <div id="recordingTimer" class="record-timer">00:00</div>
-            <p id="recordStatus" class="record-status">Tekan mikrofon untuk mula merakam</p>
+            <p id="recordStatus" class="record-status" data-i18n="mic_prompt">Tekan mikrofon untuk mula merakam</p>
           </div>
 
           <canvas id="visualizerCanvas" width="380" height="42" class="visualizer" aria-label="Visual gelombang suara"></canvas>
@@ -144,7 +146,7 @@
             <audio id="micAudio" controls></audio>
             <button id="discardRecordBtn" type="button" class="discard-link">
               <i data-lucide="trash-2" class="icon-sm" aria-hidden="true"></i>
-              Buang rakaman
+              <span data-i18n="btn_discard_rec">Buang rakaman</span>
             </button>
           </div>
         </div>
@@ -154,12 +156,12 @@
           <div class="live-top-row">
             <div class="inline-row">
               <span id="meetingStatusDot" class="live-dot" aria-hidden="true"></span>
-              <span id="meetingStatusText" class="status-label">Sedia merakam</span>
+              <span id="meetingStatusText" class="status-label" data-i18n="meeting_idle">Sedia merakam</span>
             </div>
             <span id="meetingTimer" class="mono timer-sm">00:00</span>
           </div>
 
-          <p class="quiet-copy">
+          <p class="quiet-copy" data-i18n-html="meeting_desc_html">
             Rakam Zoom, Teams atau Google Meet tanpa bot. Pilih tab panggilan dan tandakan <strong>Share audio</strong>.
           </p>
 
@@ -171,12 +173,12 @@
                   <path class="craft-check-path" d="M3.2 8.4L6.4 11.6L12.8 4.4"></path>
                 </svg>
               </span>
-              <span>Sertakan mikrofon saya</span>
+              <span data-i18n="meeting_include_mic">Sertakan mikrofon saya</span>
             </label>
 
             <button id="meetingRecordBtn" type="button" class="btn btn-secondary btn-pill">
               <i data-lucide="monitor-speaker" class="icon-sm" aria-hidden="true"></i>
-              <span id="meetingRecordLabel">Mula Rakam Mesyuarat</span>
+              <span id="meetingRecordLabel" data-i18n="meeting_start">Mula Rakam Mesyuarat</span>
             </button>
           </div>
 
@@ -184,7 +186,7 @@
             <audio id="meetingAudio" controls></audio>
             <button id="discardMeetingBtn" type="button" class="discard-link">
               <i data-lucide="trash-2" class="icon-sm" aria-hidden="true"></i>
-              Buang rakaman
+              <span data-i18n="btn_discard_rec">Buang rakaman</span>
             </button>
           </div>
         </div>
@@ -194,7 +196,7 @@
           <div class="live-top-row">
             <div class="inline-row">
               <span id="liveStatusDot" class="live-dot" aria-hidden="true"></span>
-              <span id="liveStatusText" class="status-label">Sedia</span>
+              <span id="liveStatusText" class="status-label" data-i18n="live_idle">Sedia</span>
             </div>
             <span id="liveTimer" class="mono timer-sm">00:00</span>
           </div>
@@ -204,16 +206,16 @@
           </div>
 
           <div id="liveCaptionBox" class="live-caption-box custom-scroll" aria-live="polite">
-            <span class="live-placeholder">Teks akan muncul secara langsung setiap jeda percakapan.</span>
+            <span class="live-placeholder" data-i18n="live_placeholder">Teks akan muncul secara langsung setiap jeda percakapan.</span>
           </div>
 
           <div class="live-bottom-row">
-            <p class="live-hint">
+            <p class="live-hint" data-i18n-html="live_hint_html">
               Gunakan <strong>Small v3</strong> atau <strong>Base</strong> untuk respons pantas pada CPU.
             </p>
             <button id="liveToggleBtn" type="button" class="btn btn-primary btn-pill">
               <i data-lucide="radio" class="icon-sm" aria-hidden="true"></i>
-              <span id="liveToggleLabel">Mula Live Dictation</span>
+              <span id="liveToggleLabel" data-i18n="live_start">Mula Live Dictation</span>
             </button>
           </div>
         </div>
@@ -223,8 +225,8 @@
           <div id="dropZone" class="dropzone" role="button" tabindex="0" aria-label="Klik atau seret fail audio untuk dimuat naik">
             <input type="file" id="audioFileInput" accept="audio/*,video/*,.mp3,.wav,.m4a,.ogg,.aac,.webm,.flac,.mp4" class="hidden">
             <i data-lucide="upload" class="icon-md icon-muted" aria-hidden="true"></i>
-            <p class="dropzone-title">Klik atau seret fail audio</p>
-            <p class="dropzone-sub">MP3, WAV, M4A, OGG, WebM, FLAC</p>
+            <p class="dropzone-title" data-i18n="upload_title">Klik atau seret fail audio</p>
+            <p class="dropzone-sub" data-i18n="upload_sub">MP3, WAV, M4A, OGG, WebM, FLAC</p>
           </div>
 
           <div id="filePreview" class="hidden file-preview-box">
@@ -238,7 +240,7 @@
 
         <!-- SAMPLE PANEL -->
         <div id="panelSample" class="hidden sample-stage" role="tabpanel" aria-labelledby="tabSample">
-          <p class="quiet-copy">
+          <p class="quiet-copy" data-i18n="sample_desc">
             Rakaman ucapan persidangan rasmi Bahasa Melayu (30 saat) untuk ujian pantas.
           </p>
           <audio id="sampleAudio" controls src="/samples/malaysian_speech_sample.mp3"></audio>
@@ -250,7 +252,7 @@
         <div class="capture-status-area">
           <div id="transcribingProgress" class="hidden progress-inline" aria-live="polite">
             <i data-lucide="loader-2" class="icon-sm spin" aria-hidden="true"></i>
-            <span id="transcribeStatusMsg" class="shimmer-text">Memproses audio...</span>
+            <span id="transcribeStatusMsg" class="shimmer-text" data-i18n="progress_default">Memproses audio...</span>
             <span id="transcribeElapsed" class="mono meta-muted">0.0s</span>
             <div class="progress-mini-track">
               <div id="progressBar" class="progress-fill"></div>
@@ -261,7 +263,7 @@
 
         <button id="transcribeBtn" type="button" class="btn btn-primary btn-pill">
           <i data-lucide="play" class="icon-sm" aria-hidden="true"></i>
-          <span class="btn-label-swap">Mula Transkripsi</span>
+          <span class="btn-label-swap" data-i18n="btn_transcribe">Mula Transkripsi</span>
         </button>
       </div>
     </section>
@@ -271,10 +273,10 @@
       <div class="output-header">
         <div class="segmented" role="tablist" aria-label="Bahagian hasil" data-segmented>
           <span class="seg-indicator" aria-hidden="true"></span>
-          <button id="outTabTranscript" type="button" role="tab" aria-selected="true" class="tab-btn active">Transkripsi</button>
-          <button id="outTabDocument" type="button" role="tab" aria-selected="false" class="tab-btn">Dokumen</button>
+          <button id="outTabTranscript" type="button" role="tab" aria-selected="true" class="tab-btn active" data-i18n="out_tab_transcript">Transkripsi</button>
+          <button id="outTabDocument" type="button" role="tab" aria-selected="false" class="tab-btn" data-i18n="out_tab_document">Dokumen</button>
           <button id="outTabAnalytics" type="button" role="tab" aria-selected="false" class="tab-btn">
-            <span>Analitik</span>
+            <span data-i18n="out_tab_analytics">Analitik</span>
             <span id="analyticsTabDot" class="tab-dot hidden" aria-hidden="true"></span>
           </button>
         </div>
@@ -283,7 +285,7 @@
           <span id="wordCountBadge" class="quiet-meta mono">0 perkataan</span>
           <button id="polishBtn" type="button" class="btn btn-quiet" title="Kemas kini tanda baca dan ejaan" disabled>
             <i data-lucide="spell-check" class="icon-sm" aria-hidden="true"></i>
-            <span>Baiki</span>
+            <span data-i18n="btn_polish">Baiki</span>
           </button>
           <button id="copyTranscriptBtn" type="button" class="btn btn-quiet btn-icon" title="Salin Transkripsi" aria-label="Salin Transkripsi">
             <span class="icon-swap-wrap" aria-hidden="true">
@@ -301,31 +303,31 @@
         <div class="subbar-row">
           <div class="segmented segmented-sm" role="tablist" aria-label="Paparan transkripsi" data-segmented>
             <span class="seg-indicator" aria-hidden="true"></span>
-            <button id="viewSegmentsBtn" type="button" role="tab" aria-selected="true" class="view-btn active">Segmen</button>
-            <button id="viewRawBtn" type="button" role="tab" aria-selected="false" class="view-btn">Sunting</button>
+            <button id="viewSegmentsBtn" type="button" role="tab" aria-selected="true" class="view-btn active" data-i18n="view_segments">Segmen</button>
+            <button id="viewRawBtn" type="button" role="tab" aria-selected="false" class="view-btn" data-i18n="view_edit">Sunting</button>
           </div>
-          <span class="quiet-meta">Klik masa untuk main semula, klik penutur untuk tukar nama</span>
+          <span class="quiet-meta" data-i18n="segments_hint">Klik masa untuk main semula, klik penutur untuk tukar nama</span>
         </div>
 
         <div id="segmentsContainer" class="segments-box custom-scroll">
           <div class="empty-placeholder">
-            <p class="empty-title">Belum ada transkripsi</p>
-            <p class="empty-desc">Rakam suara atau muat naik audio di atas untuk bermula.</p>
+            <p class="empty-title" data-i18n="empty_transcript_title">Belum ada transkripsi</p>
+            <p class="empty-desc" data-i18n="empty_transcript_desc">Rakam suara atau muat naik audio di atas untuk bermula.</p>
           </div>
         </div>
 
-        <textarea id="rawTranscriptArea" class="hidden raw-textarea" aria-label="Sunting teks transkripsi" placeholder="Sunting transkripsi secara manual di sini..."></textarea>
+        <textarea id="rawTranscriptArea" class="hidden raw-textarea" aria-label="Sunting teks transkripsi" data-i18n-placeholder="raw_placeholder" placeholder="Sunting transkripsi secara manual di sini..."></textarea>
 
         <div class="output-footer">
           <div class="dataset-meta">
-            <span>Dataset LoRA</span>
+            <span data-i18n="dataset_label">Dataset LoRA</span>
             <span id="datasetStatsBadge" class="quiet-meta mono">0 klip (0.0 min)</span>
           </div>
           <div class="action-cluster">
             <button type="button" id="saveDatasetBtn" class="btn btn-quiet">
-              <span class="btn-label-swap">Simpan Klip</span>
+              <span class="btn-label-swap" data-i18n="btn_save_clip">Simpan Klip</span>
             </button>
-            <a id="exportDatasetLink" href="/api/dataset/export-zip" class="btn btn-quiet">Eksport .zip</a>
+            <a id="exportDatasetLink" href="/api/dataset/export-zip" class="btn btn-quiet" data-i18n="btn_export_zip">Eksport .zip</a>
           </div>
         </div>
       </div>
@@ -334,27 +336,27 @@
       <div id="outPanelDocument" class="hidden output-panel" role="tabpanel" aria-labelledby="outTabDocument">
         <div class="doc-compose-bar">
           <div class="template-pills" role="group" aria-label="Pilih format dokumen">
-            <button type="button" class="template-card active" data-template="talking_points">Talking Points</button>
-            <button type="button" class="template-card" data-template="meeting_minutes">Minit Mesyuarat</button>
-            <button type="button" class="template-card" data-template="briefing_note">Nota Taklimat</button>
-            <button type="button" class="template-card" data-template="study_notes">Nota Kajian</button>
-            <button type="button" class="template-card" data-template="custom">Tersuai</button>
+            <button type="button" class="template-card active" data-template="talking_points" data-i18n="tpl_talking_points">Talking Points</button>
+            <button type="button" class="template-card" data-template="meeting_minutes" data-i18n="tpl_meeting_minutes">Minit Mesyuarat</button>
+            <button type="button" class="template-card" data-template="briefing_note" data-i18n="tpl_briefing_note">Nota Taklimat</button>
+            <button type="button" class="template-card" data-template="study_notes" data-i18n="tpl_study_notes">Nota Kajian</button>
+            <button type="button" class="template-card" data-template="custom" data-i18n="tpl_custom">Tersuai</button>
           </div>
 
           <button id="generateDocBtn" type="button" class="btn btn-primary btn-pill">
-            <span class="btn-label-swap">Jana</span>
+            <span class="btn-label-swap" data-i18n="btn_generate">Jana</span>
           </button>
         </div>
 
         <div id="customPromptBox" class="hidden field-stack">
-          <label for="customPromptInput" class="subtle-label">Arahan tersuai</label>
-          <input type="text" id="customPromptInput" class="control-input" placeholder="Cth: Sediakan draf emel rasmi kepada pengarah...">
+          <label for="customPromptInput" class="subtle-label" data-i18n="custom_prompt_label">Arahan tersuai</label>
+          <input type="text" id="customPromptInput" class="control-input" data-i18n-placeholder="custom_prompt_placeholder" placeholder="Cth: Sediakan draf emel rasmi kepada pengarah...">
         </div>
 
         <div class="doc-toolbar">
           <div class="inline-row">
             <span id="providerBadge" class="quiet-meta">
-              <span id="providerBadgeText">Enjin Tempatan</span>
+              <span id="providerBadgeText" data-i18n="provider_local">Enjin Tempatan</span>
             </span>
             <span id="docMetaBadge" class="hidden quiet-meta mono"></span>
           </div>
@@ -376,8 +378,8 @@
 
         <div id="docPreviewContainer" class="doc-preview custom-scroll">
           <div class="empty-placeholder">
-            <p class="empty-title">Dokumen belum dijana</p>
-            <p class="empty-desc">Pilih format di atas dan tekan Jana selepas audio ditranskripsi.</p>
+            <p class="empty-title" data-i18n="empty_doc_title">Dokumen belum dijana</p>
+            <p class="empty-desc" data-i18n="empty_doc_desc">Pilih format di atas dan tekan Jana selepas audio ditranskripsi.</p>
           </div>
         </div>
       </div>
@@ -385,42 +387,42 @@
       <!-- OUTPUT TAB 3: ANALITIK -->
       <div id="outPanelAnalytics" class="hidden output-panel" role="tabpanel" aria-labelledby="outTabAnalytics">
         <div id="analyticsEmpty" class="empty-placeholder">
-          <p class="empty-title">Tiada data analitik lagi</p>
-          <p class="empty-desc">Analitik penutur, kadar tutur (WPM), dan senarai tindakan akan muncul selepas audio diproses.</p>
+          <p class="empty-title" data-i18n="empty_analytics_title">Tiada data analitik lagi</p>
+          <p class="empty-desc" data-i18n="empty_analytics_desc">Analitik penutur, kadar tutur (WPM), dan senarai tindakan akan muncul selepas audio diproses.</p>
         </div>
 
         <div id="analyticsPanel" class="hidden analytics-strip">
           <div class="analytics-summary-grid">
             <div class="metric-item">
-              <span class="subtle-label">Penutur</span>
+              <span class="subtle-label" data-i18n="metric_speakers">Penutur</span>
               <span id="analyticsSpeakerBadge" class="metric-value mono">1 penutur</span>
             </div>
             <div class="metric-item">
-              <span class="subtle-label">Kadar Tutur</span>
+              <span class="subtle-label" data-i18n="metric_wpm">Kadar Tutur</span>
               <span id="kpiWpm" class="metric-value mono">0 WPM</span>
             </div>
             <div class="metric-item">
-              <span class="subtle-label">Perkataan</span>
+              <span class="subtle-label" data-i18n="metric_words">Perkataan</span>
               <span id="kpiWords" class="metric-value mono">0</span>
             </div>
             <div class="metric-item">
-              <span class="subtle-label">Ketumpatan</span>
+              <span class="subtle-label" data-i18n="metric_density">Ketumpatan</span>
               <span id="kpiDensity" class="metric-value mono">0%</span>
             </div>
             <div class="metric-item">
-              <span class="subtle-label">Tindakan</span>
+              <span class="subtle-label" data-i18n="metric_actions">Tindakan</span>
               <span id="kpiActions" class="metric-value mono">0</span>
             </div>
           </div>
 
           <div class="talk-bar-wrap">
-            <span class="subtle-label">Agihan masa bercakap</span>
+            <span class="subtle-label" data-i18n="analytics_talk_share">Agihan masa bercakap</span>
             <div id="speakerTalkBar" class="talk-bar"></div>
             <div id="speakerLegend" class="speaker-legend"></div>
           </div>
 
           <div id="actionItemsWrap" class="hidden">
-            <div class="subtle-label action-heading">Tindakan dikesan</div>
+            <div class="subtle-label action-heading" data-i18n="analytics_actions_heading">Tindakan dikesan</div>
             <div id="actionItemsList" class="action-items-list"></div>
           </div>
         </div>
@@ -433,7 +435,7 @@
   <div id="settingsModal" class="hidden modal-backdrop">
     <div class="modal-panel" role="dialog" aria-modal="true" aria-label="Tetapan Enjin Dokumen AI">
       <div class="panel-header">
-        <h3 class="section-title">Tetapan</h3>
+        <h3 class="section-title" data-i18n="settings_title">Tetapan</h3>
         <button id="closeSettingsBtn" type="button" class="btn btn-quiet btn-icon" aria-label="Tutup">
           <i data-lucide="x" class="icon-sm" aria-hidden="true"></i>
         </button>
@@ -441,23 +443,23 @@
 
       <div class="modal-section">
         <div class="field-stack">
-          <label for="providerSelect">Penyedia AI dokumen</label>
+          <label for="providerSelect" data-i18n="settings_provider_label">Penyedia AI dokumen</label>
           <select id="providerSelect" class="control-select">
-            <option value="offline" selected>Enjin Rumusan Tempatan (Luar Talian, Tanpa API Key)</option>
-            <option value="gemini">Google Gemini API</option>
-            <option value="ollama">Ollama / Local LLM (100% Tempatan)</option>
-            <option value="openai">OpenAI (GPT-4o / GPT-4o-mini)</option>
+            <option value="offline" selected data-i18n="settings_provider_offline">Enjin Rumusan Tempatan (Luar Talian, Tanpa API Key)</option>
+            <option value="gemini" data-i18n="settings_provider_gemini">Google Gemini API</option>
+            <option value="ollama" data-i18n="settings_provider_ollama">Ollama / Local LLM (100% Tempatan)</option>
+            <option value="openai" data-i18n="settings_provider_openai">OpenAI (GPT-4o / GPT-4o-mini)</option>
           </select>
         </div>
 
         <div id="geminiConfig" class="hidden modal-subbox">
           <div class="field-stack">
-            <label for="geminiApiKey">Google Gemini API Key</label>
+            <label for="geminiApiKey" data-i18n="settings_gemini_key">Google Gemini API Key</label>
             <input type="password" id="geminiApiKey" class="control-input mono" placeholder="AIzaSy...">
-            <span class="field-help">Disimpan dalam pelayar anda sahaja (localStorage).</span>
+            <span class="field-help" data-i18n="settings_local_storage_hint">Disimpan dalam pelayar anda sahaja (localStorage).</span>
           </div>
           <div class="field-stack">
-            <label for="geminiModel">Model Gemini</label>
+            <label for="geminiModel" data-i18n="settings_gemini_model">Model Gemini</label>
             <select id="geminiModel" class="control-select">
               <option value="gemini-2.5-flash" selected>gemini-2.5-flash</option>
               <option value="gemini-1.5-flash">gemini-1.5-flash</option>
@@ -468,27 +470,27 @@
 
         <div id="customLlmConfig" class="hidden modal-subbox">
           <div class="field-stack">
-            <label for="llmBaseUrl">Base URL Endpoint</label>
+            <label for="llmBaseUrl" data-i18n="settings_base_url">Base URL Endpoint</label>
             <input type="text" id="llmBaseUrl" class="control-input mono" placeholder="http://localhost:11434/v1">
           </div>
           <div class="field-stack">
-            <label for="llmModelName">Nama Model</label>
+            <label for="llmModelName" data-i18n="settings_model_name">Nama Model</label>
             <input type="text" id="llmModelName" class="control-input mono" placeholder="llama3 / mistral / gpt-4o-mini">
           </div>
           <div class="field-stack">
-            <label for="llmApiKey">API Key (Pilihan untuk Ollama)</label>
+            <label for="llmApiKey" data-i18n="settings_api_key_opt">API Key (Pilihan untuk Ollama)</label>
             <input type="password" id="llmApiKey" class="control-input mono" placeholder="sk-...">
           </div>
         </div>
 
         <div class="device-status-row" id="deviceBadge" aria-live="polite">
           <span id="deviceStatusDot" class="status-dot is-offline" aria-hidden="true"></span>
-          <span>Peranti pelayan: <strong id="deviceText" class="mono">CPU</strong></span>
+          <span><span data-i18n="settings_server_device">Peranti pelayan:</span> <strong id="deviceText" class="mono">CPU</strong></span>
         </div>
       </div>
 
       <div class="modal-footer">
-        <button id="saveSettingsBtn" type="button" class="btn btn-primary btn-pill">Simpan Tetapan</button>
+        <button id="saveSettingsBtn" type="button" class="btn btn-primary btn-pill" data-i18n="settings_save">Simpan Tetapan</button>
       </div>
     </div>
   </div>
@@ -498,8 +500,8 @@
     <div class="history-drawer" role="dialog" aria-modal="true" aria-label="Sejarah Mesyuarat">
       <div class="panel-header">
         <div>
-          <h3 class="section-title">Sejarah Mesyuarat</h3>
-          <p class="quiet-meta">Disimpan setempat dalam SQLite</p>
+          <h3 class="section-title" data-i18n="history_title">Sejarah Mesyuarat</h3>
+          <p class="quiet-meta" data-i18n="history_sub">Disimpan setempat dalam SQLite</p>
         </div>
         <button id="closeHistoryBtn" type="button" class="btn btn-quiet btn-icon" aria-label="Tutup">
           <i data-lucide="x" class="icon-sm" aria-hidden="true"></i>
@@ -507,7 +509,7 @@
       </div>
 
       <div class="input-clear-wrap" id="historyClearWrap" style="flex: 0 0 auto;">
-        <input type="text" id="historySearchInput" class="control-input" aria-label="Cari sejarah mesyuarat" placeholder="Cari tajuk, transkripsi, atau minit...">
+        <input type="text" id="historySearchInput" class="control-input" aria-label="Cari sejarah mesyuarat" data-i18n-placeholder="history_search_placeholder" placeholder="Cari tajuk, transkripsi, atau minit...">
         <button type="button" id="clearHistoryBtn" class="input-clear-btn" aria-label="Kosongkan carian">&times;</button>
       </div>
 
@@ -522,6 +524,7 @@
     <span class="toast-progress" aria-hidden="true"></span>
   </div>
 
+  <script src="i18n.js" defer></script>
   <script src="app.js" defer></script>
 </body>
 </html>
