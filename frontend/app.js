@@ -101,7 +101,8 @@ document.addEventListener("DOMContentLoaded", () => {
   initDocumentGeneration();
   initExport();
   initThemeToggle();
-  initTemplateTilt();
+  initOptionsDrawer();
+  initOutputTabs();
   initInputClear(initialPromptInput, "glossaryClearWrap", "clearGlossaryBtn");
   initInputClear(document.getElementById("historySearchInput"), "historyClearWrap", "clearHistoryBtn", () => {
     const hInput = document.getElementById("historySearchInput");
@@ -242,21 +243,57 @@ function initInputClear(inputEl, wrapId, btnId, onClearCallback) {
   });
 }
 
-// #1 Subtle 3D Tilt on Template Cards (desktop non-touch)
-function initTemplateTilt() {
-  if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) return;
-  document.querySelectorAll(".template-card").forEach((card) => {
-    card.addEventListener("mousemove", (e) => {
-      const rect = card.getBoundingClientRect();
-      const x = (e.clientX - rect.left) / rect.width - 0.5;
-      const y = (e.clientY - rect.top) / rect.height - 0.5;
-      const rx = (-y * 6).toFixed(2);
-      const ry = (x * 6).toFixed(2);
-      card.style.transform = `perspective(600px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-2px)`;
+// Output Sheet Tab Switcher (Transkripsi | Dokumen | Analitik)
+let switchOutputTabFn = null;
+function initOutputTabs() {
+  const tTrans = document.getElementById("outTabTranscript");
+  const tDoc = document.getElementById("outTabDocument");
+  const tAna = document.getElementById("outTabAnalytics");
+  const pTrans = document.getElementById("outPanelTranscript");
+  const pDoc = document.getElementById("outPanelDocument");
+  const pAna = document.getElementById("outPanelAnalytics");
+  const headerActions = document.getElementById("transcriptHeaderActions");
+  if (!tTrans || !tDoc || !tAna) return;
+
+  function activate(which) {
+    [tTrans, tDoc, tAna].forEach((b) => {
+      b.classList.remove("active");
+      b.setAttribute("aria-selected", "false");
     });
-    card.addEventListener("mouseleave", () => {
-      card.style.transform = "";
-    });
+    [pTrans, pDoc, pAna].forEach((p) => p && p.classList.add("hidden"));
+
+    if (headerActions) headerActions.classList.toggle("hidden", which !== "transcript");
+
+    if (which === "document") {
+      tDoc.classList.add("active");
+      tDoc.setAttribute("aria-selected", "true");
+      if (pDoc) pDoc.classList.remove("hidden");
+    } else if (which === "analytics") {
+      tAna.classList.add("active");
+      tAna.setAttribute("aria-selected", "true");
+      if (pAna) pAna.classList.remove("hidden");
+    } else {
+      tTrans.classList.add("active");
+      tTrans.setAttribute("aria-selected", "true");
+      if (pTrans) pTrans.classList.remove("hidden");
+    }
+    updateSegIndicator(tTrans.closest("[data-segmented]"));
+  }
+
+  switchOutputTabFn = activate;
+  tTrans.addEventListener("click", () => activate("transcript"));
+  tDoc.addEventListener("click", () => activate("document"));
+  tAna.addEventListener("click", () => activate("analytics"));
+}
+
+// Collapsible Glosari & Opsyen Drawer
+function initOptionsDrawer() {
+  const btn = document.getElementById("toggleOptionsBtn");
+  const drawer = document.getElementById("audioOptionsDrawer");
+  if (!btn || !drawer) return;
+  btn.addEventListener("click", () => {
+    const isHidden = drawer.classList.toggle("hidden");
+    btn.setAttribute("aria-expanded", String(!isHidden));
   });
 }
 
@@ -507,8 +544,7 @@ function initMic() {
       analyser.getByteFrequencyData(dataArray);
 
       const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-      ctx.fillStyle = isDark ? "#0d0f12" : "#f5f4f0";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       const barWidth = Math.max(3, (canvas.width / bufferLength) * 1.45);
       let x = 2;
@@ -819,14 +855,20 @@ function escapeHtml(str) {
 
 function renderMeetingAnalytics(analytics) {
   const panel = document.getElementById("analyticsPanel");
+  const emptyEl = document.getElementById("analyticsEmpty");
+  const tabDot = document.getElementById("analyticsTabDot");
   if (!panel) return;
   if (!analytics || (!analytics.total_words && (!analytics.speakers || analytics.speakers.length === 0))) {
     panel.classList.add("hidden");
+    if (emptyEl) emptyEl.classList.remove("hidden");
+    if (tabDot) tabDot.classList.add("hidden");
     return;
   }
 
   currentAnalytics = analytics;
   panel.classList.remove("hidden");
+  if (emptyEl) emptyEl.classList.add("hidden");
+  if (tabDot) tabDot.classList.remove("hidden");
 
   const speakers = analytics.speakers || [];
   const actions = analytics.action_items || [];
@@ -1032,6 +1074,7 @@ function initDocumentGeneration() {
     };
 
     generateDocBtn.disabled = true;
+    if (typeof switchOutputTabFn === "function") switchOutputTabFn("document");
     docPreviewContainer.innerHTML = `
       <div class="skeleton-stack" aria-live="polite">
         <p class="shimmer-text" style="font-size: 13px; font-weight: 600; margin-bottom: 4px;">Menjana dokumen &amp; talking points...</p>
@@ -1154,7 +1197,7 @@ function initExport() {
 
   saveGlossaryBtn.addEventListener("click", async () => {
     const raw = initialPromptInput.value.trim();
-    const prevText = "Simpan Glosari";
+    const prevText = "Simpan";
     saveGlossaryBtn.disabled = true;
     swapButtonLabel(saveGlossaryBtn, "Menyimpan...");
     try {
@@ -1209,7 +1252,7 @@ function initExport() {
       return;
     }
 
-    const prevText = "Simpan ke Dataset";
+    const prevText = "Simpan Klip";
     saveBtn.disabled = true;
     swapButtonLabel(saveBtn, "Menyimpan...");
     try {
@@ -1341,7 +1384,7 @@ function initExport() {
     toggleBtn.disabled = false;
     toggleBtn.classList.remove("btn-record-stop");
     toggleLabel.textContent = "Mula Live Dictation";
-    setStatus("idle", "IDLE");
+    setStatus("idle", "Sedia");
   }
 
   async function startLive() {
@@ -1350,7 +1393,7 @@ function initExport() {
     finalizedText = "";
     toggleBtn.disabled = true;
     toggleLabel.textContent = "Menyambung...";
-    setStatus("loading", "LOADING MODEL");
+    setStatus("loading", "Memuatkan model...");
 
     try {
       mediaStream = await navigator.mediaDevices.getUserMedia({
@@ -1381,7 +1424,7 @@ function initExport() {
       try { data = JSON.parse(event.data); } catch { return; }
 
       if (data.type === "ready") {
-        setStatus("live", "LISTENING");
+        setStatus("live", "Mendengar...");
         toggleBtn.disabled = false;
         toggleBtn.classList.add("btn-record-stop");
         toggleLabel.textContent = "Henti Live Dictation";
@@ -1474,7 +1517,7 @@ function initExport() {
     if (!isLive) return;
     toggleBtn.disabled = true;
     toggleLabel.textContent = "Menyudahkan...";
-    setStatus("loading", "FINALIZING");
+    setStatus("loading", "Menyudahkan...");
     cleanupAudio();
     if (ws && ws.readyState === WebSocket.OPEN) {
       ws.send(JSON.stringify({ type: "stop" }));
@@ -1536,7 +1579,7 @@ function initExport() {
     recBtn.classList.remove("btn-record-stop");
     recLabel.textContent = "Mula Rakam Mesyuarat";
     statusDot.className = "live-dot";
-    statusText.textContent = "BOT-FREE CAPTURE";
+    statusText.textContent = "Sedia merakam";
   }
 
   async function startCapture() {
@@ -1613,7 +1656,7 @@ function initExport() {
     recBtn.classList.add("btn-record-stop");
     recLabel.textContent = "Henti Rakam Mesyuarat";
     statusDot.className = "live-dot is-live";
-    statusText.textContent = micStream ? "RECORDING CALL + MIC" : "RECORDING CALL AUDIO";
+    statusText.textContent = micStream ? "Merakam panggilan & mikrofon" : "Merakam audio panggilan";
 
     startMs = Date.now();
     timerEl.textContent = "00:00";
