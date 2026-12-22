@@ -3,26 +3,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Audio Review Studio | Muhisper</title>
+  <title>Studio Semakan Audio | Muhisper</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #0b0f14;
-      --surface: #121821;
-      --surface-elevated: #17202c;
-      --border: #233042;
+      --surface: #111720;
+      --surface-2: #17202c;
+      --border: #223041;
       --border-strong: #32445c;
       --text: #f1f5f9;
       --text-muted: #94a3b8;
-      --text-dim: #64748b;
+      --text-dim: #8b9cb3;
       --accent: #10b981;
-      --accent-hover: #059669;
+      --accent-hover: #047857;
       --accent-soft: rgba(16, 185, 129, 0.14);
       --amber: #f59e0b;
       --amber-soft: rgba(245, 158, 11, 0.14);
-      --danger: #ef4444;
+      --record: #e11d48;
       --focus: #38bdf8;
     }
 
@@ -32,11 +32,23 @@
       font-family: 'Instrument Sans', system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
     }
 
     .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
@@ -51,39 +63,56 @@
     }
 
     .header-inner {
-      max-width: 1280px;
+      max-width: 1320px;
       margin: 0 auto;
-      padding: 12px 20px;
+      padding: 10px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
       flex-wrap: wrap;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 7px;
+      background: var(--accent);
+      color: #04130d;
+      font-family: 'IBM Plex Mono', monospace;
+      font-weight: 700;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      text-decoration: none;
     }
 
     .back-link {
       color: var(--text-muted);
       text-decoration: none;
-      font-size: 13px;
-      font-weight: 500;
-      padding: 6px 10px;
-      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: 7px;
       border: 1px solid var(--border);
       background: var(--bg);
       transition: border-color 120ms ease, color 120ms ease;
     }
     .back-link:hover { color: var(--text); border-color: var(--border-strong); }
 
-    .brand-title {
+    h1.brand-title {
       font-size: 16px;
       font-weight: 700;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
     }
     .brand-sub {
       font-size: 12px;
@@ -93,19 +122,20 @@
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
     .stat-pill {
       display: inline-flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
       padding: 6px 12px;
-      border-radius: 8px;
+      border-radius: 7px;
       background: var(--bg);
       border: 1px solid var(--border);
-      font-size: 12px;
+      font-size: 11px;
       color: var(--text-muted);
     }
     .stat-pill strong {
@@ -113,15 +143,27 @@
       font-weight: 600;
     }
 
+    .dataset-select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      max-width: 100%;
+    }
+
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      padding: 8px 14px;
-      border-radius: 8px;
+      gap: 7px;
+      padding: 7px 13px;
+      border-radius: 7px;
       font-family: inherit;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       border: 1px solid transparent;
@@ -130,28 +172,31 @@
     }
     .btn:disabled, .btn.disabled {
       opacity: 0.45;
-      pointer-events: none;
+      cursor: not-allowed;
     }
 
     .btn-primary {
       background: var(--accent);
       color: #04130d;
     }
-    .btn-primary:hover { background: var(--accent-hover); color: #ffffff; }
+    .btn-primary:hover:not(:disabled):not(.disabled) {
+      background: var(--accent-hover);
+      color: #ffffff;
+    }
 
     .btn-secondary {
-      background: var(--surface-elevated);
+      background: var(--surface-2);
       color: var(--text);
       border-color: var(--border);
     }
-    .btn-secondary:hover { border-color: var(--border-strong); background: #1e2a39; }
+    .btn-secondary:hover:not(:disabled) { border-color: var(--border-strong); background: #1e2a39; }
 
     .btn-ghost {
       background: transparent;
       color: var(--text-muted);
       border-color: var(--border);
     }
-    .btn-ghost:hover { color: var(--text); border-color: var(--border-strong); }
+    .btn-ghost:hover:not(:disabled) { color: var(--text); border-color: var(--border-strong); }
 
     /* Progress bar */
     .progress-track {
@@ -168,30 +213,27 @@
 
     /* Main Layout */
     main {
-      max-width: 1280px;
+      max-width: 1320px;
       width: 100%;
       margin: 0 auto;
-      padding: 24px 20px 40px;
+      padding: 20px 20px 36px;
       display: grid;
       grid-template-columns: minmax(0, 1fr) 330px;
-      gap: 24px;
+      gap: 20px;
       flex: 1;
-    }
-
-    @media (max-width: 960px) {
-      main { grid-template-columns: 1fr; }
     }
 
     /* Review Workspace */
     .workspace {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 24px;
+      border-radius: 10px;
+      padding: 22px;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 18px;
       align-self: start;
+      min-width: 0;
     }
 
     .clip-meta {
@@ -215,7 +257,7 @@
       display: inline-flex;
       align-items: center;
       padding: 3px 8px;
-      border-radius: 6px;
+      border-radius: 5px;
       font-size: 11px;
       font-weight: 600;
       text-transform: uppercase;
@@ -240,6 +282,7 @@
       display: flex;
       align-items: center;
       gap: 12px;
+      flex-wrap: wrap;
     }
 
     .toggle-label {
@@ -263,17 +306,18 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 4px 8px;
+      padding: 5px 9px;
       font-size: 12px;
       font-family: inherit;
+      cursor: pointer;
     }
 
     /* Waveform & Audio Controls */
     .audio-panel {
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px;
+      border-radius: 8px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -307,12 +351,13 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .time-readout {
       font-size: 12px;
       color: var(--text-muted);
-      margin-left: 6px;
+      margin-left: 4px;
     }
 
     .speed-group {
@@ -328,14 +373,14 @@
       background: transparent;
       color: var(--text-muted);
       border: none;
-      padding: 4px 8px;
+      padding: 5px 9px;
       border-radius: 5px;
       font-size: 12px;
       font-family: 'IBM Plex Mono', monospace;
       cursor: pointer;
     }
     .speed-btn.active {
-      background: var(--surface-elevated);
+      background: var(--surface-2);
       color: var(--text);
       font-weight: 600;
     }
@@ -352,10 +397,11 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
     .editor-label {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.05em;
@@ -393,16 +439,12 @@
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border-strong);
-      border-radius: 10px;
+      border-radius: 8px;
       padding: 14px 16px;
       font-family: 'Instrument Sans', system-ui, sans-serif;
       font-size: 18px;
       line-height: 1.55;
-      outline: none;
       transition: border-color 120ms ease;
-    }
-    textarea#transcriptInput:focus {
-      border-color: var(--focus);
     }
 
     /* Action Bar */
@@ -412,7 +454,6 @@
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
-      padding-top: 6px;
     }
 
     .action-primary-group {
@@ -423,13 +464,13 @@
     }
 
     .btn-approve {
-      padding: 11px 20px;
-      font-size: 14px;
+      padding: 10px 18px;
+      font-size: 13px;
     }
 
     .btn-skip {
-      padding: 11px 16px;
-      font-size: 14px;
+      padding: 10px 16px;
+      font-size: 13px;
     }
 
     .shortcut-bar {
@@ -455,8 +496,8 @@
       margin-right: 4px;
     }
 
-    /* Empty / Complete State */
-    .empty-state {
+    /* States */
+    .state-box {
       text-align: center;
       padding: 40px 20px;
       display: none;
@@ -464,18 +505,18 @@
       align-items: center;
       gap: 12px;
     }
-    .empty-state.visible { display: flex; }
-    .empty-state h2 { font-size: 20px; font-weight: 700; }
-    .empty-state p { color: var(--text-muted); font-size: 14px; max-width: 440px; }
+    .state-box.visible { display: flex; }
+    .state-box h2 { font-size: 18px; font-weight: 700; }
+    .state-box p { color: var(--text-muted); font-size: 13px; max-width: 440px; }
 
     /* Queue Sidebar */
     .queue-rail {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 10px;
       display: flex;
       flex-direction: column;
-      max-height: calc(100vh - 120px);
+      max-height: calc(100dvh - 120px);
       position: sticky;
       top: 84px;
     }
@@ -495,17 +536,17 @@
     }
 
     .rail-title {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       color: var(--text-muted);
     }
 
     .filter-tabs {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 4px;
+      gap: 3px;
       background: var(--bg);
       padding: 3px;
       border-radius: 8px;
@@ -519,12 +560,12 @@
       font-family: inherit;
       font-size: 11px;
       font-weight: 600;
-      padding: 5px 4px;
+      padding: 6px 4px;
       border-radius: 6px;
       cursor: pointer;
     }
     .filter-tab.active {
-      background: var(--surface-elevated);
+      background: var(--surface-2);
       color: var(--text);
     }
 
@@ -554,7 +595,7 @@
     }
     .queue-item:hover { background: var(--bg); }
     .queue-item.active {
-      background: var(--surface-elevated);
+      background: var(--surface-2);
       border-color: var(--border-strong);
     }
 
@@ -588,14 +629,14 @@
     /* Toast */
     .toast {
       position: fixed;
-      bottom: 20px;
+      bottom: calc(20px + env(safe-area-inset-bottom));
       right: 20px;
-      background: var(--surface-elevated);
+      background: var(--surface-2);
       border: 1px solid var(--border-strong);
       color: var(--text);
       padding: 10px 16px;
       border-radius: 8px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 500;
       opacity: 0;
       transform: translateY(8px);
@@ -607,30 +648,69 @@
       opacity: 1;
       transform: translateY(0);
     }
+
+    @media (max-width: 960px) {
+      main { grid-template-columns: 1fr; }
+      .queue-rail {
+        position: static;
+        max-height: 420px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      header { position: static; }
+      .brand-sub { display: none; }
+      .header-inner { padding: 10px 14px; }
+    }
+
+    @media (max-width: 640px) {
+      main { padding: 12px 12px 28px; gap: 14px; }
+      .workspace { padding: 14px; }
+      textarea#transcriptInput { font-size: 16px; }
+      .toast {
+        left: 12px;
+        right: 12px;
+        bottom: calc(12px + env(safe-area-inset-bottom));
+      }
+    }
+
+    @media (pointer: coarse) {
+      .shortcut-bar { display: none; }
+      .btn, .back-link, .speed-btn, .filter-tab, .dataset-select, select.lang-select, .link-btn {
+        min-height: 44px;
+      }
+    }
   </style>
 </head>
 <body>
   <header>
     <div class="header-inner">
       <div class="brand">
-        <a href="/" class="back-link">Back to Muhisper</a>
+        <a href="/" class="brand-mark" aria-label="Laman utama Muhisper">M</a>
+        <a href="/" class="back-link">Kembali ke Muhisper</a>
         <div>
-          <div class="brand-title">Audio Review Studio</div>
-          <div class="brand-sub">Listen, fix any wrong Malay/Manglish spelling, and approve clips for LoRA training</div>
+          <h1 class="brand-title">Studio Semakan Audio</h1>
+          <div class="brand-sub">Dengar, betulkan ejaan BM/Manglish, dan sahkan klip untuk latihan LoRA</div>
         </div>
       </div>
 
       <div class="header-actions">
         <div class="stat-pill mono">
-          <span>Approved: <strong id="statApproved">0</strong></span>
+          <span>Disahkan: <strong id="statApproved">0</strong></span>
           <span>|</span>
-          <span>Pending: <strong id="statPending">0</strong></span>
+          <span>Menunggu: <strong id="statPending">0</strong></span>
           <span>|</span>
           <span>Dataset: <strong id="statMinutes">0.0 min</strong></span>
         </div>
 
-        <button id="fetchMoreBtn" type="button" class="btn btn-secondary">Fetch +20 Clips</button>
-        <a id="exportZipBtn" href="/api/dataset/export-zip" class="btn btn-primary disabled">Export .zip (Colab)</a>
+        <select id="datasetSelect" class="dataset-select" aria-label="Sumber dataset untuk dimuat turun">
+          <option value="mesolitica/malaya-speech-malay-stt">Malaya Speech BM Umum</option>
+          <option value="malaysia-ai/malay-conversational-speech-corpus">Perbualan Santai Malaysia</option>
+          <option value="mjwong/SASRBench-v1">SASRBench Singlish / Manglish</option>
+        </select>
+
+        <button id="fetchMoreBtn" type="button" class="btn btn-secondary">Muat Turun +20 Klip</button>
+        <a id="exportZipBtn" href="/api/dataset/export-zip" class="btn btn-primary disabled" aria-disabled="true" tabindex="-1">Eksport .zip (Colab)</a>
       </div>
     </div>
     <div class="progress-track">
@@ -639,39 +719,50 @@
   </header>
 
   <main>
-    <section class="workspace" aria-label="Clip review editor">
-      <div id="editorBody">
+    <section class="workspace" aria-label="Penyunting semakan klip">
+      <div id="loadingState" class="state-box visible">
+        <h2>Memuatkan barisan audio...</h2>
+        <p>Mengambil senarai klip Melayu dan Manglish dari pelayan tempatan.</p>
+      </div>
+
+      <div id="errorState" class="state-box">
+        <h2>Gagal memuatkan barisan audio</h2>
+        <p id="errorMessage">Pastikan pelayan Muhisper sedang berjalan pada port 8000.</p>
+        <button id="retryQueueBtn" type="button" class="btn btn-secondary">Cuba Lagi</button>
+      </div>
+
+      <div id="editorBody" style="display: none;">
         <div class="clip-meta">
           <div class="clip-meta-left">
-            <span id="clipId" class="clip-id mono">q_00000</span>
-            <span id="clipStatusBadge" class="badge badge-pending">Pending</span>
-            <span id="clipMetaInfo" class="clip-info mono">0.0s | mesolitica/malaya-speech-malay-stt</span>
+            <span id="clipId" class="clip-id mono"></span>
+            <span id="clipStatusBadge" class="badge badge-pending">menunggu</span>
+            <span id="clipMetaInfo" class="clip-info mono"></span>
           </div>
           <div class="clip-meta-right">
-            <select id="langSelect" class="lang-select" aria-label="Clip language">
+            <select id="langSelect" class="lang-select" aria-label="Bahasa klip">
               <option value="ms" selected>Bahasa Melayu (ms)</option>
               <option value="en">English (en)</option>
             </select>
             <label class="toggle-label">
               <input type="checkbox" id="autoPlayToggle" checked>
-              <span>Auto-play next</span>
+              <span>Auto-main seterusnya</span>
             </label>
           </div>
         </div>
 
-        <div class="audio-panel" style="margin-top: 20px;">
-          <div id="waveformWrap" class="waveform-wrap" title="Click anywhere on waveform to seek">
+        <div class="audio-panel" style="margin-top: 16px;">
+          <div id="waveformWrap" class="waveform-wrap" role="slider" tabindex="0" aria-label="Kedudukan audio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" title="Klik atau guna kekunci anak panah untuk melangkau audio">
             <canvas id="waveformCanvas"></canvas>
           </div>
 
           <div class="player-controls">
             <div class="player-left">
-              <button id="playPauseBtn" type="button" class="btn btn-secondary">Play</button>
-              <button id="replayBtn" type="button" class="btn btn-ghost">Replay</button>
+              <button id="playPauseBtn" type="button" class="btn btn-secondary">Main</button>
+              <button id="replayBtn" type="button" class="btn btn-ghost">Ulang</button>
               <span id="timeReadout" class="time-readout mono">0:00 / 0:00</span>
             </div>
 
-            <div class="speed-group" role="group" aria-label="Playback speed">
+            <div class="speed-group" role="group" aria-label="Kelajuan main balik">
               <button type="button" class="speed-btn" data-speed="0.85">0.85x</button>
               <button type="button" class="speed-btn active" data-speed="1">1.0x</button>
               <button type="button" class="speed-btn" data-speed="1.25">1.25x</button>
@@ -680,54 +771,54 @@
           <audio id="audioPlayer" preload="auto"></audio>
         </div>
 
-        <div class="editor-section" style="margin-top: 20px;">
+        <div class="editor-section" style="margin-top: 16px;">
           <div class="editor-header">
-            <label for="transcriptInput" class="editor-label">Transcript (Edit if anything sounds off)</label>
+            <label for="transcriptInput" class="editor-label">Transkripsi (Sunting jika ada ejaan kurang tepat)</label>
             <div class="editor-hints">
-              <span id="editedTag" class="edited-tag">Edited</span>
-              <button id="resetDraftBtn" type="button" class="link-btn">Reset to draft</button>
+              <span id="editedTag" class="edited-tag">Disunting</span>
+              <button id="resetDraftBtn" type="button" class="link-btn">Set semula draf</button>
             </div>
           </div>
-          <textarea id="transcriptInput" spellcheck="false" placeholder="Listen to the audio and verify the transcript..."></textarea>
+          <textarea id="transcriptInput" spellcheck="false" placeholder="Dengar audio dan sahkan transkripsi di sini..."></textarea>
         </div>
 
         <div class="action-bar" style="margin-top: 16px;">
           <div class="action-primary-group">
-            <button id="approveBtn" type="button" class="btn btn-primary btn-approve">Approve &amp; Next</button>
-            <button id="skipBtn" type="button" class="btn btn-secondary btn-skip">Skip Clip</button>
+            <button id="approveBtn" type="button" class="btn btn-primary btn-approve">Sahkan &amp; Seterusnya</button>
+            <button id="skipBtn" type="button" class="btn btn-secondary btn-skip">Langkau Klip</button>
           </div>
-          <button id="undoBtn" type="button" class="btn btn-ghost" disabled>Undo Last</button>
+          <button id="undoBtn" type="button" class="btn btn-ghost" disabled>Buat Asal</button>
         </div>
 
-        <div class="shortcut-bar" style="margin-top: 18px;">
-          <span><kbd>Ctrl</kbd>+<kbd>Space</kbd> Play / Pause</span>
-          <span><kbd>Ctrl</kbd>+<kbd>Enter</kbd> Approve &amp; Next</span>
-          <span><kbd>Alt</kbd>+<kbd>S</kbd> Skip</span>
-          <span><kbd>Ctrl</kbd>+<kbd>Z</kbd> Undo (when outside text)</span>
+        <div class="shortcut-bar" style="margin-top: 16px;">
+          <span><kbd>Ctrl</kbd>+<kbd>Space</kbd> Main / Jeda</span>
+          <span><kbd>Ctrl</kbd>+<kbd>Enter</kbd> Sahkan &amp; Seterusnya</span>
+          <span><kbd>Alt</kbd>+<kbd>S</kbd> Langkau</span>
+          <span><kbd>Ctrl</kbd>+<kbd>Z</kbd> Buat Asal</span>
         </div>
       </div>
 
-      <div id="emptyState" class="empty-state">
-        <h2>All queued clips reviewed</h2>
-        <p id="emptyMessage">You have finished reviewing this batch. Download your Colab .zip dataset or fetch 20 more Malaysian audio clips to keep growing your training set.</p>
+      <div id="emptyState" class="state-box">
+        <h2>Semua klip telah disemak</h2>
+        <p id="emptyMessage">Anda telah selesai menyemak kumpulan ini. Muat turun fail dataset .zip untuk Google Colab atau muat turun 20 klip baharu.</p>
         <div style="display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap; justify-content: center;">
-          <button id="emptyFetchBtn" type="button" class="btn btn-secondary">Fetch +20 More Clips</button>
-          <a id="emptyExportBtn" href="/api/dataset/export-zip" class="btn btn-primary">Export .zip (Colab)</a>
+          <button id="emptyFetchBtn" type="button" class="btn btn-secondary">Muat Turun +20 Klip</button>
+          <a id="emptyExportBtn" href="/api/dataset/export-zip" class="btn btn-primary">Eksport .zip (Colab)</a>
         </div>
       </div>
     </section>
 
-    <aside class="queue-rail" aria-label="Audio queue list">
+    <aside class="queue-rail" aria-label="Senarai barisan audio">
       <div class="rail-header">
         <div class="rail-title-row">
-          <span class="rail-title">Queue</span>
+          <span class="rail-title">Barisan</span>
           <span id="railCount" class="mono" style="font-size: 12px; color: var(--text-muted);">0 / 0</span>
         </div>
-        <div class="filter-tabs" role="tablist">
-          <button type="button" class="filter-tab active" data-filter="pending">Pending</button>
-          <button type="button" class="filter-tab" data-filter="approved">Approved</button>
-          <button type="button" class="filter-tab" data-filter="skipped">Skipped</button>
-          <button type="button" class="filter-tab" data-filter="all">All</button>
+        <div class="filter-tabs" role="tablist" aria-label="Tapis barisan klip">
+          <button type="button" role="tab" aria-selected="true" class="filter-tab active" data-filter="pending">Tunggu</button>
+          <button type="button" role="tab" aria-selected="false" class="filter-tab" data-filter="approved">Sah</button>
+          <button type="button" role="tab" aria-selected="false" class="filter-tab" data-filter="skipped">Langkau</button>
+          <button type="button" role="tab" aria-selected="false" class="filter-tab" data-filter="all">Semua</button>
         </div>
       </div>
       <div id="queueList" class="queue-list"></div>
@@ -737,6 +828,12 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
+    const STATUS_LABEL = {
+      pending: 'menunggu',
+      approved: 'disahkan',
+      skipped: 'dilangkau',
+    };
+
     const state = {
       items: [],
       counts: { total: 0, pending: 0, approved: 0, skipped: 0, reviewed: 0 },
@@ -760,8 +857,12 @@
     const skipBtn = document.getElementById('skipBtn');
     const undoBtn = document.getElementById('undoBtn');
     const langSelect = document.getElementById('langSelect');
+    const datasetSelect = document.getElementById('datasetSelect');
     const autoPlayToggle = document.getElementById('autoPlayToggle');
     const queueList = document.getElementById('queueList');
+    const loadingState = document.getElementById('loadingState');
+    const errorState = document.getElementById('errorState');
+    const errorMessage = document.getElementById('errorMessage');
     const editorBody = document.getElementById('editorBody');
     const emptyState = document.getElementById('emptyState');
     const canvas = document.getElementById('waveformCanvas');
@@ -787,10 +888,49 @@
       return state.items.find((it) => it.id === state.currentId) || null;
     }
 
+    function setExportEnabled(clipCount) {
+      const exportZipBtn = document.getElementById('exportZipBtn');
+      const emptyExportBtn = document.getElementById('emptyExportBtn');
+      if (clipCount > 0) {
+        exportZipBtn.classList.remove('disabled');
+        exportZipBtn.setAttribute('aria-disabled', 'false');
+        exportZipBtn.setAttribute('tabindex', '0');
+        exportZipBtn.textContent = `Eksport .zip (${clipCount})`;
+        emptyExportBtn.classList.remove('disabled');
+        emptyExportBtn.setAttribute('aria-disabled', 'false');
+        emptyExportBtn.setAttribute('tabindex', '0');
+      } else {
+        exportZipBtn.classList.add('disabled');
+        exportZipBtn.setAttribute('aria-disabled', 'true');
+        exportZipBtn.setAttribute('tabindex', '-1');
+        exportZipBtn.textContent = 'Eksport .zip (Colab)';
+        emptyExportBtn.classList.add('disabled');
+        emptyExportBtn.setAttribute('aria-disabled', 'true');
+        emptyExportBtn.setAttribute('tabindex', '-1');
+      }
+    }
+
     function applyQueuePayload(payload, preferredId = null) {
+      loadingState.classList.remove('visible');
+      errorState.classList.remove('visible');
+
       state.items = payload.items || [];
       state.counts = payload.counts || state.counts;
       state.datasetStats = payload.dataset_stats || state.datasetStats;
+
+      if (Array.isArray(payload.supported_datasets) && payload.supported_datasets.length > 0) {
+        const currentVal = datasetSelect.value;
+        datasetSelect.innerHTML = '';
+        for (const ds of payload.supported_datasets) {
+          const opt = document.createElement('option');
+          opt.value = ds.id;
+          opt.textContent = ds.label;
+          datasetSelect.appendChild(opt);
+        }
+        if (payload.supported_datasets.some((d) => d.id === currentVal)) {
+          datasetSelect.value = currentVal;
+        }
+      }
 
       document.getElementById('statApproved').textContent = state.counts.approved;
       document.getElementById('statPending').textContent = state.counts.pending;
@@ -800,14 +940,7 @@
       const pct = state.counts.total > 0 ? Math.round((state.counts.reviewed / state.counts.total) * 100) : 0;
       document.getElementById('progressFill').style.width = `${pct}%`;
 
-      const exportZipBtn = document.getElementById('exportZipBtn');
-      if (state.datasetStats.clip_count > 0) {
-        exportZipBtn.classList.remove('disabled');
-        exportZipBtn.textContent = `Export .zip (${state.datasetStats.clip_count})`;
-      } else {
-        exportZipBtn.classList.add('disabled');
-        exportZipBtn.textContent = 'Export .zip (Colab)';
-      }
+      setExportEnabled(state.datasetStats.clip_count || 0);
 
       if (preferredId && state.items.some((it) => it.id === preferredId)) {
         selectClip(preferredId, false);
@@ -826,11 +959,23 @@
     }
 
     async function loadQueue() {
-      const res = await fetch('/api/review/queue');
-      if (!res.ok) throw new Error('Failed to load queue');
-      const data = await res.json();
-      applyQueuePayload(data);
+      loadingState.classList.add('visible');
+      errorState.classList.remove('visible');
+      editorBody.style.display = 'none';
+      emptyState.classList.remove('visible');
+      try {
+        const res = await fetch('/api/review/queue');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        applyQueuePayload(data);
+      } catch (err) {
+        loadingState.classList.remove('visible');
+        errorState.classList.add('visible');
+        errorMessage.textContent = `Tidak dapat menghubungi pelayan (${err.message}).`;
+      }
     }
+
+    document.getElementById('retryQueueBtn').addEventListener('click', loadQueue);
 
     function selectClip(clipId, shouldAutoPlay = false) {
       state.currentId = clipId;
@@ -843,7 +988,7 @@
       const audioUrl = `/api/review/audio/${encodeURIComponent(item.audio_file)}`;
       audioEl.src = audioUrl;
       audioEl.playbackRate = state.speed;
-      playPauseBtn.textContent = 'Play';
+      playPauseBtn.textContent = 'Main';
       loadWaveform(audioUrl);
 
       if (shouldAutoPlay) {
@@ -865,7 +1010,7 @@
       document.getElementById('clipId').textContent = item.id;
       const badge = document.getElementById('clipStatusBadge');
       badge.className = `badge badge-${item.status}`;
-      badge.textContent = item.status;
+      badge.textContent = STATUS_LABEL[item.status] || item.status;
 
       document.getElementById('clipMetaInfo').textContent = `${item.duration_s}s | ${item.source}`;
       langSelect.value = item.language || 'ms';
@@ -894,7 +1039,7 @@
         div.style.textAlign = 'center';
         div.style.fontSize = '12px';
         div.style.color = 'var(--text-dim)';
-        div.textContent = 'No clips in this filter.';
+        div.textContent = 'Tiada klip dalam tapisan ini.';
         queueList.appendChild(div);
         return;
       }
@@ -974,6 +1119,7 @@
         ctx.fillStyle = ratio <= progress ? '#10b981' : '#334155';
         ctx.fillRect(x, midY - barH / 2, barW, barH);
       }
+      waveformWrap.setAttribute('aria-valuenow', String(Math.round(progress * 100)));
     }
 
     function tickWaveform() {
@@ -987,12 +1133,12 @@
     }
 
     audioEl.addEventListener('play', () => {
-      playPauseBtn.textContent = 'Pause';
+      playPauseBtn.textContent = 'Jeda';
       cancelAnimationFrame(state.rafId);
       state.rafId = requestAnimationFrame(tickWaveform);
     });
     audioEl.addEventListener('pause', () => {
-      playPauseBtn.textContent = 'Play';
+      playPauseBtn.textContent = 'Main';
       cancelAnimationFrame(state.rafId);
       tickWaveform();
     });
@@ -1001,7 +1147,7 @@
       drawWaveform(0);
     });
     audioEl.addEventListener('ended', () => {
-      playPauseBtn.textContent = 'Play';
+      playPauseBtn.textContent = 'Main';
       drawWaveform(1);
     });
 
@@ -1012,6 +1158,19 @@
       audioEl.currentTime = pct * audioEl.duration;
       drawWaveform(pct);
       audioEl.play().catch(() => {});
+    });
+
+    waveformWrap.addEventListener('keydown', (e) => {
+      if (!audioEl.duration) return;
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        audioEl.currentTime = Math.min(audioEl.duration, audioEl.currentTime + 2);
+        tickWaveform();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        audioEl.currentTime = Math.max(0, audioEl.currentTime - 2);
+        tickWaveform();
+      }
     });
 
     function togglePlay() {
@@ -1053,7 +1212,7 @@
 
       const text = transcriptInput.value.trim();
       if (action === 'approve' && !text) {
-        showToast('Transcript cannot be empty.');
+        showToast('Transkripsi tidak boleh kosong.');
         transcriptInput.focus();
         return;
       }
@@ -1074,18 +1233,18 @@
           }),
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || 'Request failed');
+        if (!res.ok) throw new Error(data.detail || 'Permintaan gagal');
 
         state.history.push(item.id);
         const nextPending = (data.queue.items || []).find((it) => it.status === 'pending' && it.id !== item.id);
         applyQueuePayload(data.queue, nextPending ? nextPending.id : null);
-        showToast(action === 'approve' ? `Saved ${item.id} to dataset` : `Skipped ${item.id}`);
+        showToast(action === 'approve' ? `Klip ${item.id} disimpan ke dataset` : `Klip ${item.id} dilangkau`);
 
         if (nextPending && autoPlayToggle.checked) {
           selectClip(nextPending.id, true);
         }
       } catch (err) {
-        showToast(err.message || 'Error saving decision');
+        showToast(err.message || 'Ralat menyimpan keputusan');
       } finally {
         approveBtn.disabled = false;
         skipBtn.disabled = false;
@@ -1105,34 +1264,33 @@
           body: JSON.stringify({ id: prevId, action: 'reset' }),
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || 'Undo failed');
+        if (!res.ok) throw new Error(data.detail || 'Gagal membuat asal');
         applyQueuePayload(data.queue, prevId);
         selectClip(prevId, false);
-        showToast(`Restored ${prevId}`);
+        showToast(`Klip ${prevId} dipulihkan`);
       } catch (err) {
-        showToast(err.message || 'Undo failed');
+        showToast(err.message || 'Gagal membuat asal');
       }
     }
     undoBtn.addEventListener('click', undoLast);
 
     async function fetchMoreClips() {
       const btns = [document.getElementById('fetchMoreBtn'), document.getElementById('emptyFetchBtn')];
-      btns.forEach((b) => { b.disabled = true; b.textContent = 'Downloading...'; });
+      btns.forEach((b) => { b.disabled = true; b.textContent = 'Memuat turun...'; });
       try {
         const res = await fetch('/api/review/fetch-more', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ count: 20 }),
+          body: JSON.stringify({ count: 20, dataset: datasetSelect.value }),
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || 'Download failed');
+        if (!res.ok) throw new Error(data.detail || 'Muat turun gagal');
         applyQueuePayload(data.queue);
-        showToast(`Added ${data.added} Malaysian audio clips`);
+        showToast(`${data.added} klip baharu berjaya ditambah`);
       } catch (err) {
-        showToast(err.message || 'Failed to fetch more clips');
+        showToast(err.message || 'Gagal memuat turun klip tambahan');
       } finally {
-        btns[0].disabled = false; btns[0].textContent = 'Fetch +20 Clips';
-        btns[1].disabled = false; btns[1].textContent = 'Fetch +20 More Clips';
+        btns.forEach((b) => { b.disabled = false; b.textContent = 'Muat Turun +20 Klip'; });
       }
     }
 
@@ -1141,23 +1299,29 @@
 
     document.querySelectorAll('.filter-tab').forEach((tab) => {
       tab.addEventListener('click', () => {
-        document.querySelectorAll('.filter-tab').forEach((t) => t.classList.remove('active'));
+        document.querySelectorAll('.filter-tab').forEach((t) => {
+          t.classList.remove('active');
+          t.setAttribute('aria-selected', 'false');
+        });
         tab.classList.add('active');
+        tab.setAttribute('aria-selected', 'true');
         state.filter = tab.dataset.filter;
         renderQueueList();
       });
     });
 
-    // Keyboard shortcuts
+    // Keyboard shortcuts (do not hijack native controls)
     document.addEventListener('keydown', (e) => {
-      const inTextarea = document.activeElement === transcriptInput;
+      const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+      const inInteractive = ['textarea', 'input', 'select', 'button', 'a'].includes(tag);
+      const inTextarea = tag === 'textarea';
 
       if (e.ctrlKey && e.code === 'Space') {
         e.preventDefault();
         togglePlay();
         return;
       }
-      if (!inTextarea && e.code === 'Space') {
+      if (!inInteractive && e.code === 'Space') {
         e.preventDefault();
         togglePlay();
         return;
@@ -1182,10 +1346,7 @@
       drawWaveform(audioEl.duration ? audioEl.currentTime / audioEl.duration : 0);
     });
 
-    loadQueue().catch((err) => {
-      showToast('Failed to load review queue');
-      console.error(err);
-    });
+    loadQueue();
   </script>
 </body>
 </html>

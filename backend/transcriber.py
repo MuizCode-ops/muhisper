@@ -36,14 +36,21 @@ HAS_CUSTOM_LORA = (CT2_CACHE_DIR / CUSTOM_LORA_MODEL_ID / "model.bin").exists()
 DEFAULT_MODEL_ID = (
     CUSTOM_LORA_MODEL_ID
     if HAS_CUSTOM_LORA
-    else "mesolitica/Malaysian-whisper-large-v3-turbo-v3"
+    else "SeamlessX/malaysian-faster-whisper-large-v3-turbo-v3-ct2"
 )
+
+# Pre-converted CTranslate2 Hugging Face repos that faster-whisper loads directly
+PRECONVERTED_CT2_MODELS = {
+    "SeamlessX/malaysian-faster-whisper-large-v3-turbo-v3-ct2",
+    "SeamlessX/malaysian-faster-whisper-small-v3-ct2",
+    "salvestr0/kodavoice-singlish",
+}
 
 AVAILABLE_MODELS = (
     [
         {
             "id": CUSTOM_LORA_MODEL_ID,
-            "name": "My Fine-Tuned Malaysian Whisper LoRA (Custom CT2 int8)",
+            "name": "Muhisper LoRA (Model Tersuai Anda - CT2 int8)",
             "recommended": True,
         }
     ]
@@ -51,23 +58,28 @@ AVAILABLE_MODELS = (
     else []
 ) + [
     {
-        "id": "mesolitica/Malaysian-whisper-large-v3-turbo-v3",
-        "name": "Malaysian Whisper Large-v3 Turbo (809M - Paling Tepat & Pantas)",
+        "id": "SeamlessX/malaysian-faster-whisper-large-v3-turbo-v3-ct2",
+        "name": "Malaysian Whisper Large-v3 Turbo (809M - BM/EN/Manglish CT2)",
         "recommended": not HAS_CUSTOM_LORA,
     },
     {
-        "id": "mesolitica/malaysian-whisper-medium",
-        "name": "Malaysian Whisper Medium (769M - Seimbang)",
+        "id": "SeamlessX/malaysian-faster-whisper-small-v3-ct2",
+        "name": "Malaysian Whisper Small v3 (242M - Pantas untuk CPU & Live CT2)",
         "recommended": False,
     },
     {
-        "id": "mesolitica/malaysian-whisper-small-v2",
-        "name": "Malaysian Whisper Small v2 (244M - Ringan & Tepat)",
+        "id": "salvestr0/kodavoice-singlish",
+        "name": "KodaVoice Singlish/Manglish (CT2 int8 - Pakar English MY/SG)",
+        "recommended": False,
+    },
+    {
+        "id": "mjwong/whisper-large-v3-turbo-singlish",
+        "name": "Whisper Large-v3 Turbo Singlish/Manglish (809M - IMDA NSC)",
         "recommended": False,
     },
     {
         "id": "mesolitica/malaysian-whisper-base",
-        "name": "Malaysian Whisper Base (74M - Sangat Ringan)",
+        "name": "Malaysian Whisper Base (73M - Sangat Ringan)",
         "recommended": False,
     },
 ]
@@ -256,13 +268,23 @@ class WhisperTranscriber:
             self.model_id = target_model
             return
 
-        ct2_dir = self._ensure_ct2_model(target_model)
-        if ct2_dir is not None and FasterWhisperModel is not None:
+        ct2_source: Optional[str] = None
+        if HAS_FASTER_WHISPER and (
+            target_model in PRECONVERTED_CT2_MODELS
+            or target_model.lower().endswith("-ct2")
+        ):
+            ct2_source = target_model
+        else:
+            ct2_dir = self._ensure_ct2_model(target_model)
+            if ct2_dir is not None:
+                ct2_source = str(ct2_dir)
+
+        if ct2_source is not None and FasterWhisperModel is not None:
             compute_type = "float16" if self.device == "cuda" else "int8"
             cpu_threads = max(1, (os.cpu_count() or 4))
-            print(f"[Transcriber] Loading faster-whisper ({compute_type}) from {ct2_dir}...")
+            print(f"[Transcriber] Loading faster-whisper ({compute_type}) from {ct2_source}...")
             fw_model = FasterWhisperModel(
-                str(ct2_dir),
+                ct2_source,
                 device=self.device,
                 compute_type=compute_type,
                 cpu_threads=cpu_threads,
@@ -391,7 +413,7 @@ class WhisperTranscriber:
                 language=lang_arg,
                 beam_size=5,
                 vad_filter=True,
-                vad_parameters={"min_silence_duration_ms": 500},
+                vad_parameters={"min_silence_duration_ms": 500, "speech_pad_ms": 350},
                 initial_prompt=active_prompt,
                 repetition_penalty=1.15,
                 no_repeat_ngram_size=3,

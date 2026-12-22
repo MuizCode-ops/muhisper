@@ -103,18 +103,23 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // Toast Helper
-function showToast(msg) {
+let toastTimer = null;
+function showToast(msg, type = "info") {
   const toast = document.getElementById("toast");
   const toastMsg = document.getElementById("toastMsg");
+  if (!toast || !toastMsg) return;
   toastMsg.textContent = msg;
+  toast.classList.toggle("is-error", type === "error");
   toast.classList.remove("hidden");
-  setTimeout(() => {
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
     toast.classList.add("hidden");
-  }, 3500);
+  }, type === "error" ? 4800 : 3500);
 }
 
 // Fetch Backend Status
 async function checkBackendStatus() {
+  const devDot = document.getElementById("deviceStatusDot");
   try {
     const res = await fetch("/api/status");
     if (res.ok) {
@@ -123,8 +128,12 @@ async function checkBackendStatus() {
       if (devText) {
         devText.textContent = data.device.toUpperCase();
       }
+      if (devDot) devDot.classList.remove("is-offline");
+    } else if (devDot) {
+      devDot.classList.add("is-offline");
     }
   } catch (err) {
+    if (devDot) devDot.classList.add("is-offline");
     console.warn("Backend status check failed:", err);
   }
 }
@@ -153,7 +162,7 @@ function updateSettingsVisibility(provider) {
     customLlmConfig.classList.remove("hidden");
     providerBadgeText.textContent = provider === "ollama" ? "Ollama Local" : "OpenAI";
   } else {
-    providerBadgeText.textContent = "Built-in Offline";
+    providerBadgeText.textContent = "Enjin Tempatan";
   }
 }
 
@@ -167,6 +176,18 @@ openSettingsBtn.addEventListener("click", () => {
 
 closeSettingsBtn.addEventListener("click", () => {
   settingsModal.classList.add("hidden");
+});
+
+settingsModal.addEventListener("click", (e) => {
+  if (e.target === settingsModal) settingsModal.classList.add("hidden");
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    settingsModal.classList.add("hidden");
+    const hModal = document.getElementById("historyModal");
+    if (hModal) hModal.classList.add("hidden");
+  }
 });
 
 saveSettingsBtn.addEventListener("click", () => {
@@ -191,7 +212,10 @@ function initTabs() {
 
   function activateTab(type) {
     currentAudioSource = type;
-    [tabMic, tabMeeting, tabLive, tabUpload, tabSample].filter(Boolean).forEach(b => b.classList.remove("active"));
+    [tabMic, tabMeeting, tabLive, tabUpload, tabSample].filter(Boolean).forEach(b => {
+      b.classList.remove("active");
+      b.setAttribute("aria-selected", "false");
+    });
     [panelMic, panelMeeting, panelLive, panelUpload, panelSample].filter(Boolean).forEach(p => p.classList.add("hidden"));
 
     if (transcribeBtn) {
@@ -200,18 +224,23 @@ function initTabs() {
 
     if (type === "mic") {
       tabMic.classList.add("active");
+      tabMic.setAttribute("aria-selected", "true");
       panelMic.classList.remove("hidden");
     } else if (type === "meeting" && tabMeeting && panelMeeting) {
       tabMeeting.classList.add("active");
+      tabMeeting.setAttribute("aria-selected", "true");
       panelMeeting.classList.remove("hidden");
     } else if (type === "live" && tabLive && panelLive) {
       tabLive.classList.add("active");
+      tabLive.setAttribute("aria-selected", "true");
       panelLive.classList.remove("hidden");
     } else if (type === "upload") {
       tabUpload.classList.add("active");
+      tabUpload.setAttribute("aria-selected", "true");
       panelUpload.classList.remove("hidden");
     } else if (type === "sample") {
       tabSample.classList.add("active");
+      tabSample.setAttribute("aria-selected", "true");
       panelSample.classList.remove("hidden");
     }
   }
@@ -241,7 +270,7 @@ function initMic() {
         });
         startRecording(stream);
       } catch (err) {
-        alert("Gagal mengakses mikrofon. Sila benarkan kebenaran mikrofon pada pelayar web anda.");
+        showToast("Gagal mengakses mikrofon. Sila benarkan akses mikrofon pada pelayar web anda.", "error");
       }
     } else {
       stopRecording();
@@ -260,7 +289,7 @@ function initMic() {
     isRecording = true;
     audioChunks = [];
     recordPulse.classList.remove("hidden");
-    recordBtn.classList.add("border-red-500", "text-red-500", "bg-red-500/10");
+    recordBtn.classList.add("is-recording");
     recordStatus.textContent = "Sedang merakam... Tekan sekali lagi untuk berhenti";
 
     // Setup Visualizer
@@ -310,7 +339,7 @@ function initMic() {
   function stopRecording() {
     isRecording = false;
     recordPulse.classList.add("hidden");
-    recordBtn.classList.remove("border-red-500", "text-red-500", "bg-red-500/10");
+    recordBtn.classList.remove("is-recording");
     clearInterval(recordTimerInterval);
     if (mediaRecorder && mediaRecorder.state !== "inactive") {
       mediaRecorder.stop();
@@ -328,15 +357,15 @@ function initMic() {
       animFrameId = requestAnimationFrame(render);
       analyser.getByteFrequencyData(dataArray);
 
-      ctx.fillStyle = "rgba(2, 6, 23, 0.6)";
+      ctx.fillStyle = "#0b0f14";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       const barWidth = (canvas.width / bufferLength) * 1.8;
       let x = 0;
 
       for (let i = 0; i < bufferLength; i++) {
-        const barHeight = (dataArray[i] / 255) * canvas.height;
-        ctx.fillStyle = `rgb(${79 + dataArray[i]}, 70, 229)`;
+        const barHeight = Math.max(2, (dataArray[i] / 255) * canvas.height);
+        ctx.fillStyle = isRecording ? "#e11d48" : "#10b981";
         ctx.fillRect(x, canvas.height - barHeight, barWidth, barHeight);
         x += barWidth + 2;
       }
@@ -354,19 +383,25 @@ function initMic() {
 // File Upload Logic
 function initUpload() {
   dropZone.addEventListener("click", () => audioFileInput.click());
+  dropZone.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      audioFileInput.click();
+    }
+  });
 
   dropZone.addEventListener("dragover", (e) => {
     e.preventDefault();
-    dropZone.classList.add("border-indigo-500");
+    dropZone.classList.add("is-dragover");
   });
 
   dropZone.addEventListener("dragleave", () => {
-    dropZone.classList.remove("border-indigo-500");
+    dropZone.classList.remove("is-dragover");
   });
 
   dropZone.addEventListener("drop", (e) => {
     e.preventDefault();
-    dropZone.classList.remove("border-indigo-500");
+    dropZone.classList.remove("is-dragover");
     if (e.dataTransfer.files.length > 0) {
       handleSelectedFile(e.dataTransfer.files[0]);
     }
@@ -426,7 +461,7 @@ function initTranscribe() {
 
     if (currentAudioSource === "mic") {
       if (!recordedBlob || recordedBlob.size < 500) {
-        alert("Sila rakam suara terlebih dahulu menggunakan mikrofon.");
+        showToast("Sila rakam suara terlebih dahulu menggunakan mikrofon.", "error");
         return;
       }
       formData = new FormData();
@@ -437,7 +472,7 @@ function initTranscribe() {
       formData.append("initial_prompt", promptHint);
     } else if (currentAudioSource === "meeting") {
       if (!window._meetingRecordedBlob) {
-        alert("Sila rakam audio mesyuarat terlebih dahulu.");
+        showToast("Sila rakam audio mesyuarat terlebih dahulu.", "error");
         return;
       }
       formData = new FormData();
@@ -448,7 +483,7 @@ function initTranscribe() {
       formData.append("initial_prompt", promptHint);
     } else if (currentAudioSource === "upload") {
       if (!uploadedFile) {
-        alert("Sila pilih atau seret fail audio ke ruang muat naik terlebih dahulu.");
+        showToast("Sila pilih atau seret fail audio ke ruang muat naik terlebih dahulu.", "error");
         return;
       }
       formData = new FormData();
@@ -508,7 +543,7 @@ function initTranscribe() {
       renderTranscription(data);
       showToast("Transkripsi berjaya disiapkan!");
     } catch (err) {
-      alert(`Ralat Transkripsi: ${err.message}`);
+      showToast(`Ralat Transkripsi: ${err.message}`, "error");
     } finally {
       clearInterval(timerInterval);
       transcribeBtn.disabled = false;
@@ -521,20 +556,20 @@ function initTranscribe() {
 
   // Mode switch: Segments vs Raw text
   viewSegmentsBtn.addEventListener("click", () => {
-    viewSegmentsBtn.classList.replace("text-slate-400", "text-slate-200");
-    viewSegmentsBtn.classList.add("bg-slate-800");
-    viewRawBtn.classList.remove("bg-slate-800", "text-slate-200");
-    viewRawBtn.classList.add("text-slate-400");
+    viewSegmentsBtn.classList.add("active");
+    viewSegmentsBtn.setAttribute("aria-selected", "true");
+    viewRawBtn.classList.remove("active");
+    viewRawBtn.setAttribute("aria-selected", "false");
 
     segmentsContainer.classList.remove("hidden");
     rawTranscriptArea.classList.add("hidden");
   });
 
   viewRawBtn.addEventListener("click", () => {
-    viewRawBtn.classList.replace("text-slate-400", "text-slate-200");
-    viewRawBtn.classList.add("bg-slate-800");
-    viewSegmentsBtn.classList.remove("bg-slate-800", "text-slate-200");
-    viewSegmentsBtn.classList.add("text-slate-400");
+    viewRawBtn.classList.add("active");
+    viewRawBtn.setAttribute("aria-selected", "true");
+    viewSegmentsBtn.classList.remove("active");
+    viewSegmentsBtn.setAttribute("aria-selected", "false");
 
     rawTranscriptArea.value = currentTranscript;
     rawTranscriptArea.classList.remove("hidden");
@@ -559,7 +594,7 @@ function initTranscribe() {
 
       polishBtn.disabled = true;
       const originalText = polishBtn.innerHTML;
-      polishBtn.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i> Membaiki...`;
+      polishBtn.innerHTML = `<i data-lucide="loader-2" class="icon-sm spin" aria-hidden="true"></i> <span>Membaiki...</span>`;
       if (window.lucide) lucide.createIcons();
 
       try {
@@ -590,7 +625,7 @@ function initTranscribe() {
         viewRawBtn.click();
         showToast("Teks transkripsi berjaya dibaiki & dikemaskini!");
       } catch (err) {
-        alert(`Ralat Baiki Teks: ${err.message}`);
+        showToast(`Ralat Baiki Teks: ${err.message}`, "error");
       } finally {
         polishBtn.disabled = false;
         polishBtn.innerHTML = originalText;
@@ -645,7 +680,7 @@ function renderMeetingAnalytics(analytics) {
     .join("");
 
   legend.innerHTML = speakers
-    .map((s) => `<span class="mono"><span class="speaker-pill ${speakerColorClass(s.speaker, names)}" style="cursor: default;">${escapeHtml(s.speaker)}</span> ${s.talk_pct}% (${s.duration_s}s, ${s.wpm} WPM)</span>`)
+    .map((s) => `<span class="mono"><span class="speaker-pill speaker-pill-static ${speakerColorClass(s.speaker, names)}">${escapeHtml(s.speaker)}</span> ${s.talk_pct}% (${s.duration_s}s, ${s.wpm} WPM)</span>`)
     .join("");
 
   const actWrap = document.getElementById("actionItemsWrap");
@@ -655,7 +690,7 @@ function renderMeetingAnalytics(analytics) {
     actList.innerHTML = actions
       .map((a) => `
         <div class="action-item-row">
-          <span class="mono" style="font-size: 10px; color: var(--text-dim); flex-shrink: 0;">${escapeHtml(a.speaker)} (${escapeHtml(a.time)})</span>
+          <span class="mono action-meta">${escapeHtml(a.speaker)} (${escapeHtml(a.time)})</span>
           <span>${escapeHtml(a.text)}</span>
         </div>
       `)
@@ -692,6 +727,13 @@ async function autoSaveMeetingToLibrary(docMd = "") {
   }
 }
 
+function getActiveAudioElement() {
+  if (currentAudioSource === "meeting") return document.getElementById("meetingAudio");
+  if (currentAudioSource === "upload") return document.getElementById("uploadAudio");
+  if (currentAudioSource === "sample") return document.getElementById("sampleAudio");
+  return document.getElementById("micAudio");
+}
+
 function renderSegmentsList() {
   if (!currentSegments || currentSegments.length === 0) {
     segmentsContainer.innerHTML = `
@@ -712,17 +754,29 @@ function renderSegmentsList() {
     .map((seg) => {
       const spk = seg.speaker || "Speaker 1";
       const cls = speakerColorClass(spk, speakerOrder);
+      const startSec = Number(seg.start || 0);
       return `
         <div class="segment-row">
           <div class="segment-meta">
             <button type="button" class="speaker-pill ${cls}" data-speaker="${escapeHtml(spk)}" title="Klik untuk tukar nama penutur">${escapeHtml(spk)}</button>
-            <span class="segment-time">${formatTime(seg.start)} - ${formatTime(seg.end)}</span>
+            <button type="button" class="segment-time" data-seek="${startSec}" title="Klik untuk main dari saat ini">${formatTime(seg.start)} - ${formatTime(seg.end)}</button>
           </div>
           <p class="segment-text">${escapeHtml(seg.text)}</p>
         </div>
       `;
     })
     .join("");
+
+  segmentsContainer.querySelectorAll(".segment-time").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const sec = parseFloat(btn.getAttribute("data-seek") || "0");
+      const audioEl = getActiveAudioElement();
+      if (audioEl && audioEl.src) {
+        audioEl.currentTime = Math.max(0, sec);
+        audioEl.play().catch(() => {});
+      }
+    });
+  });
 
   segmentsContainer.querySelectorAll(".speaker-pill").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -790,7 +844,7 @@ function initDocumentGeneration() {
   generateDocBtn.addEventListener("click", async () => {
     const transcriptToUse = rawTranscriptArea.value.trim() || currentTranscript.trim();
     if (!transcriptToUse) {
-      alert("Sila transkripsi audio terlebih dahulu atau masukkan teks transkripsi.");
+      showToast("Sila transkripsi audio terlebih dahulu atau masukkan teks transkripsi.", "error");
       return;
     }
 
@@ -813,10 +867,10 @@ function initDocumentGeneration() {
 
     generateDocBtn.disabled = true;
     docPreviewContainer.innerHTML = `
-      <div class="h-full flex flex-col items-center justify-center text-slate-400 text-center py-20 gap-3">
-        <i data-lucide="loader-2" class="w-8 h-8 animate-spin text-indigo-400"></i>
-        <p class="font-medium">Menjana dokumen & talking points...</p>
-        <p class="text-[11px] text-slate-500">Menganalisis intisari teks menggunakan ${providerBadgeText.textContent}...</p>
+      <div class="empty-placeholder empty-placeholder-lg">
+        <i data-lucide="loader-2" class="icon-lg spin" aria-hidden="true"></i>
+        <p class="empty-title">Menjana dokumen &amp; talking points...</p>
+        <p class="empty-desc">Menganalisis intisari teks menggunakan ${escapeHtml(providerBadgeText.textContent)}...</p>
       </div>
     `;
     if (window.lucide) lucide.createIcons();
@@ -851,11 +905,11 @@ function initDocumentGeneration() {
       autoSaveMeetingToLibrary(data.content);
       showToast("Dokumen berjaya dijana!");
     } catch (err) {
-      alert(`Ralat Penjanaan Dokumen: ${err.message}`);
+      showToast(`Ralat Penjanaan Dokumen: ${err.message}`, "error");
       docPreviewContainer.innerHTML = `
-        <div class="p-4 rounded-xl bg-red-950/40 border border-red-800 text-red-200">
-          <p class="font-semibold">Ralat Menjana Dokumen:</p>
-          <p class="text-xs mt-1">${err.message}</p>
+        <div class="doc-error">
+          <p class="doc-error-title">Ralat Menjana Dokumen</p>
+          <p>${escapeHtml(err.message)}</p>
         </div>
       `;
     } finally {
@@ -903,7 +957,7 @@ function initExport() {
 
       showToast(`Fail .${format} berjaya dimuat turun!`);
     } catch (err) {
-      alert(`Ralat Muat Turun: ${err.message}`);
+      showToast(`Ralat Muat Turun: ${err.message}`, "error");
     }
   }
 
@@ -976,7 +1030,7 @@ function initExport() {
     const edited = rawTranscriptArea ? rawTranscriptArea.value.trim() : "";
     const text = edited || (currentTranscript || "").trim();
     if (!text) {
-      alert("Tiada transkripsi untuk disimpan. Sila transkripsi audio dahulu.");
+      showToast("Tiada transkripsi untuk disimpan. Sila transkripsi audio dahulu.", "error");
       return;
     }
 
@@ -998,11 +1052,11 @@ function initExport() {
         saveBtn.textContent = "Disimpan!";
         setTimeout(() => { saveBtn.textContent = prevText; }, 1600);
       } else {
-        alert(data.detail || "Gagal menyimpan sampel dataset.");
+        showToast(data.detail || "Gagal menyimpan sampel dataset.", "error");
         saveBtn.textContent = prevText;
       }
     } catch (err) {
-      alert("Ralat sambungan semasa menyimpan dataset.");
+      showToast("Ralat sambungan semasa menyimpan dataset.", "error");
       saveBtn.textContent = prevText;
     } finally {
       saveBtn.disabled = false;
@@ -1131,7 +1185,7 @@ function initExport() {
         },
       });
     } catch (err) {
-      alert("Gagal mengakses mikrofon. Sila benarkan kebenaran mikrofon pada pelayar web anda.");
+      showToast("Gagal mengakses mikrofon. Sila benarkan akses mikrofon pada pelayar web anda.", "error");
       resetButtonToIdle();
       return;
     }
@@ -1329,7 +1383,7 @@ function initExport() {
 
     if (sysAudioTracks.length === 0) {
       stopTracks();
-      alert("Tiada audio panggilan dikesan. Sila tandakan 'Share audio' atau 'Also share tab audio' semasa memilih tab/skrin.");
+      showToast("Tiada audio panggilan dikesan. Tandakan 'Share audio' semasa memilih tab atau skrin.", "error");
       return;
     }
 
@@ -1339,7 +1393,7 @@ function initExport() {
           audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
         });
       } catch {
-        showToast("Mikrofon tidak tersedia — merakam audio panggilan sahaja.");
+        showToast("Mikrofon tidak tersedia, merakam audio panggilan sahaja.");
       }
     }
 
@@ -1443,7 +1497,12 @@ function initExport() {
       const data = await res.json();
       const meetings = data.meetings || [];
       if (meetings.length === 0) {
-        listEl.innerHTML = `<div class="empty-placeholder" style="min-height: 140px;">Tiada rekod mesyuarat ditemui.</div>`;
+        listEl.innerHTML = `
+          <div class="empty-placeholder">
+            <p class="empty-title">Tiada rekod mesyuarat lagi</p>
+            <p class="empty-desc">Setiap transkripsi audio dan minit yang dijana akan disimpan secara automatik di sini.</p>
+          </div>
+        `;
         return;
       }
 
@@ -1506,7 +1565,16 @@ function initExport() {
         });
       });
     } catch {
-      listEl.innerHTML = `<div class="empty-placeholder" style="min-height: 120px;">Gagal memuatkan sejarah mesyuarat.</div>`;
+      listEl.innerHTML = `
+        <div class="empty-placeholder">
+          <p class="empty-title">Gagal memuatkan sejarah mesyuarat</p>
+          <button type="button" id="retryHistoryBtn" class="btn btn-secondary">Cuba Lagi</button>
+        </div>
+      `;
+      const retryBtn = document.getElementById("retryHistoryBtn");
+      if (retryBtn) {
+        retryBtn.addEventListener("click", () => fetchMeetings(searchInput ? searchInput.value.trim() : ""));
+      }
     }
   }
 

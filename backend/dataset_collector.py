@@ -1,6 +1,7 @@
 import csv
 import io
 import json
+import re
 import shutil
 import subprocess
 import tempfile
@@ -25,6 +26,39 @@ PENDING_WAV = DATASET_DIR / "_last_audio.wav"
 QUEUE_DIR = DATASET_DIR / "queue"
 QUEUE_JSON = QUEUE_DIR / "queue.json"
 DEFAULT_HF_DATASET = "mesolitica/malaya-speech-malay-stt"
+
+SUPPORTED_DATASETS: Dict[str, Dict[str, str]] = {
+    "mesolitica/malaya-speech-malay-stt": {
+        "id": "mesolitica/malaya-speech-malay-stt",
+        "label": "Malaya Speech BM Umum (1.6M klip)",
+        "config": "default",
+        "split": "train",
+        "audio_col": "filename",
+        "text_col": "Y",
+        "language": "ms",
+        "prefix": "ms",
+    },
+    "malaysia-ai/malay-conversational-speech-corpus": {
+        "id": "malaysia-ai/malay-conversational-speech-corpus",
+        "label": "Perbualan Santai Malaysia (BM Kasual)",
+        "config": "default",
+        "split": "train",
+        "audio_col": "filename",
+        "text_col": "Y",
+        "language": "ms",
+        "prefix": "conv",
+    },
+    "mjwong/SASRBench-v1": {
+        "id": "mjwong/SASRBench-v1",
+        "label": "SASRBench Singlish / Manglish (EN/MY)",
+        "config": "default",
+        "split": "test",
+        "audio_col": "audio",
+        "text_col": "transcript",
+        "language": "en",
+        "prefix": "manglish",
+    },
+}
 
 CSV_HEADERS = ["file_name", "transcription", "language", "duration_s", "created_at"]
 
@@ -181,14 +215,24 @@ def _save_queue_state(state: Dict[str, Any]) -> None:
     tmp_path.replace(QUEUE_JSON)
 
 
+def _clean_draft_transcript(text: str, dataset: str) -> str:
+    txt = (text or "").strip()
+    if dataset == "mjwong/SASRBench-v1":
+        # Remove non-speech parenthetical tags like (ppl), (ppb), (uhm) and brackets around particles [eh] -> eh
+        txt = re.sub(r"\([^)]*\)", "", txt)
+        txt = re.sub(r"\[([^\]]+)\]", r"\1", txt)
+    return " ".join(txt.split()).strip()
+
+
 def _download_and_convert_clip(
+    clip_id: str,
     row_idx: int,
     audio_url: str,
     draft_text: str,
     dataset: str,
+    language: str,
     ffmpeg_exe: str,
 ) -> Optional[Dict[str, Any]]:
-    clip_id = f"q_{row_idx:05d}"
     wav_name = f"{clip_id}.wav"
     wav_path = QUEUE_DIR / wav_name
 
@@ -201,16 +245,17 @@ def _download_and_convert_clip(
         if not audio_bytes:
             return None
 
-        with tempfile.NamedTemporaryFile(delete=False, suffix=".mp3") as tmp:
+        suffix = ".wav" if ".wav" in audio_url.lower() else ".mp3"
+        with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
             tmp.write(audio_bytes)
-            tmp_mp3 = Path(tmp.name)
+            tmp_in = Path(tmp.name)
 
         try:
             cmd = [
                 ffmpeg_exe,
                 "-y",
                 "-i",
-                str(tmp_mp3),
+                str(tmp_in),
                 "-ac",
                 "1",
                 "-ar",
@@ -225,11 +270,16 @@ def _download_and_convert_clip(
             if proc.returncode != 0 or not wav_path.exists():
                 return None
         finally:
-            if tmp_mp3.exists():
-                tmp_mp3.unlink()
+            if tmp_in.exists():
+                tmp_in.unlink()
 
         dur = _wav_duration_seconds(wav_path)
         if dur < 0.5 or dur > 30.0:
+            wav_path.unlink(missing_ok=True)
+            return None
+
+        cleaned_text = _clean_draft_transcript(draft_text, dataset)
+        if not cleaned_text:
             wav_path.unlink(missing_ok=True)
             return None
 
@@ -237,9 +287,9 @@ def _download_and_convert_clip(
             "id": clip_id,
             "row_idx": row_idx,
             "audio_file": wav_name,
-            "draft_text": draft_text.strip(),
-            "final_text": draft_text.strip(),
-            "language": "ms",
+            "draft_text": cleaned_text,
+            "final_text": cleaned_text,
+            "language": language,
             "duration_s": dur,
             "source": dataset,
             "status": "pending",
@@ -255,15 +305,22 @@ def fetch_review_batch(
     offset: Optional[int] = None,
     dataset: str = DEFAULT_HF_DATASET,
 ) -> Dict[str, Any]:
-    """Downloads a batch of real Malaysian speech clips from Hugging Face into training_data/queue."""
+    """Downloads a batch of real Malay/Conversational/Manglish clips from Hugging Face."""
     _ensure_dirs()
     state = _load_queue_state()
-    start_offset = state.get("next_offset", 0) if offset is None else max(0, int(offset))
+    ds_meta = SUPPORTED_DATASETS.get(dataset) or SUPPORTED_DATASETS[DEFAULT_HF_DATASET]
+    ds_id = ds_meta["id"]
+    offsets_map = state.setdefault("offsets", {})
+    if DEFAULT_HF_DATASET not in offsets_map and state.get("next_offset", 0) > 0:
+        offsets_map[DEFAULT_HF_DATASET] = state["next_offset"]
+
+    start_offset = offsets_map.get(ds_id, 0) if offset is None else max(0, int(offset))
     count = max(1, min(int(count), 100))
 
     api_url = (
         f"https://datasets-server.huggingface.co/rows"
-        f"?dataset={dataset}&config=default&split=train&offset={start_offset}&length={count}"
+        f"?dataset={ds_id}&config={ds_meta['config']}&split={ds_meta['split']}"
+        f"&offset={start_offset}&length={count}"
     )
     with httpx.Client(timeout=30.0, follow_redirects=True) as client:
         resp = client.get(api_url)
@@ -273,27 +330,31 @@ def fetch_review_batch(
     rows = payload.get("rows", [])
     existing_ids = {item["id"] for item in state["items"]}
     ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
+    prefix = ds_meta["prefix"]
+    audio_col = ds_meta["audio_col"]
+    text_col = ds_meta["text_col"]
+    lang = ds_meta["language"]
 
     tasks = []
     for entry in rows:
         row_idx = int(entry.get("row_idx", 0))
-        clip_id = f"q_{row_idx:05d}"
+        clip_id = f"q_{row_idx:05d}" if ds_id == DEFAULT_HF_DATASET else f"{prefix}_{row_idx:05d}"
         if clip_id in existing_ids:
             continue
         row = entry.get("row", {})
-        files = row.get("filename") or []
+        files = row.get(audio_col) or []
         if not files or not isinstance(files, list) or not files[0].get("src"):
             continue
-        draft_text = str(row.get("Y") or "").strip()
+        draft_text = str(row.get(text_col) or "").strip()
         if not draft_text:
             continue
-        tasks.append((row_idx, files[0]["src"], draft_text))
+        tasks.append((clip_id, row_idx, files[0]["src"], draft_text))
 
     added: List[Dict[str, Any]] = []
     with ThreadPoolExecutor(max_workers=6) as pool:
         futures = [
-            pool.submit(_download_and_convert_clip, ridx, url, txt, dataset, ffmpeg_exe)
-            for (ridx, url, txt) in tasks
+            pool.submit(_download_and_convert_clip, cid, ridx, url, txt, ds_id, lang, ffmpeg_exe)
+            for (cid, ridx, url, txt) in tasks
         ]
         for fut in as_completed(futures):
             item = fut.result()
@@ -302,14 +363,16 @@ def fetch_review_batch(
 
     added.sort(key=lambda x: x["row_idx"])
     state["items"].extend(added)
-    state["dataset"] = dataset
-    state["next_offset"] = max(state.get("next_offset", 0), start_offset + len(rows))
+    state["dataset"] = ds_id
+    offsets_map[ds_id] = max(offsets_map.get(ds_id, 0), start_offset + len(rows))
+    state["next_offset"] = offsets_map.get(DEFAULT_HF_DATASET, 0)
     _save_queue_state(state)
 
     return {
         "added": len(added),
         "requested": count,
-        "next_offset": state["next_offset"],
+        "dataset": ds_id,
+        "next_offset": offsets_map[ds_id],
         "queue": get_review_queue(),
     }
 
@@ -322,6 +385,7 @@ def get_review_queue() -> Dict[str, Any]:
     skipped = [it for it in items if it.get("status") == "skipped"]
     return {
         "dataset": state.get("dataset", DEFAULT_HF_DATASET),
+        "supported_datasets": list(SUPPORTED_DATASETS.values()),
         "next_offset": state.get("next_offset", 0),
         "counts": {
             "total": len(items),

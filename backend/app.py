@@ -174,7 +174,10 @@ def review_queue_decision(payload: Dict[str, Any] = Body(...)):
 @app.post("/api/review/fetch-more")
 def review_queue_fetch_more(payload: Dict[str, Any] = Body(default={})):
     count = int(payload.get("count", 20))
+    dataset = str(payload.get("dataset", "")).strip() or None
     try:
+        if dataset:
+            return fetch_review_batch(count=count, dataset=dataset)
         return fetch_review_batch(count=count)
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Gagal memuat turun klip tambahan: {exc}")
