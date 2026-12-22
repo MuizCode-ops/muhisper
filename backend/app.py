@@ -34,6 +34,13 @@ from backend.dataset_collector import (
     stash_last_audio,
     submit_review_decision,
 )
+from backend.diarizer import assign_speakers, compute_meeting_analytics
+from backend.meeting_store import (
+    delete_meeting,
+    get_meeting,
+    list_meetings,
+    save_meeting,
+)
 from backend.document_generator import DocumentGenerator, DEFAULT_TEMPLATES
 from backend.exporter import DocumentExporter
 
@@ -182,6 +189,52 @@ def review_queue_audio(audio_file: str):
     return FileResponse(str(wav_path), media_type="audio/wav", filename=safe_name)
 
 
+@app.get("/api/meetings")
+def meetings_list(q: str = "", limit: int = 50):
+    return {"meetings": list_meetings(query=q, limit=limit)}
+
+
+@app.get("/api/meetings/{meeting_id}")
+def meetings_get(meeting_id: str):
+    item = get_meeting(meeting_id)
+    if not item:
+        raise HTTPException(status_code=404, detail="Rekod mesyuarat tidak ditemui.")
+    return item
+
+
+@app.post("/api/meetings")
+def meetings_save(payload: Dict[str, Any] = Body(...)):
+    transcript = str(payload.get("transcript", "")).strip()
+    if not transcript:
+        raise HTTPException(status_code=400, detail="Transkripsi kosong.")
+    segments = payload.get("segments") or []
+    duration_s = float(payload.get("duration_s", 0.0) or 0.0)
+    analytics = payload.get("analytics")
+    if not analytics:
+        analytics = compute_meeting_analytics(segments, transcript, duration_s)
+    saved = save_meeting(
+        transcript=transcript,
+        title=payload.get("title"),
+        duration_s=duration_s,
+        model_id=str(payload.get("model_id", "")),
+        language=str(payload.get("language", "ms")),
+        segments=segments,
+        analytics=analytics,
+        document_md=str(payload.get("document_md", "")),
+        template_id=str(payload.get("template_id", "")),
+        meeting_id=payload.get("id"),
+    )
+    return saved
+
+
+@app.delete("/api/meetings/{meeting_id}")
+def meetings_delete(meeting_id: str):
+    deleted = delete_meeting(meeting_id)
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Rekod mesyuarat tidak ditemui.")
+    return {"deleted": True, "id": meeting_id}
+
+
 @app.get("/review")
 def review_page():
     review_html = BASE_DIR / "frontend" / "review.html"
@@ -275,17 +328,22 @@ async def websocket_live_transcribe(websocket: WebSocket):
                         buf = np.concatenate(active_chunks)
                         end_s = total_samples / float(sample_rate)
                         await _run_inference(buf, True, utt_start_s, end_s)
-                    if all_chunks:
-                        full_audio = np.concatenate(all_chunks)
+                    full_audio = np.concatenate(all_chunks) if all_chunks else None
+                    if full_audio is not None:
                         try:
                             stash_last_audio(full_audio, sample_rate=sample_rate)
                         except Exception:
                             pass
+                    dur_s = round(total_samples / float(sample_rate), 2)
+                    full_text = _join_full()
+                    diarized_segs = assign_speakers(full_audio, final_segments, sample_rate=sample_rate)
+                    analytics = compute_meeting_analytics(diarized_segs, full_text, dur_s)
                     await websocket.send_json({
                         "type": "done",
-                        "text": _join_full(),
-                        "segments": final_segments,
-                        "duration_seconds": round(total_samples / float(sample_rate), 2),
+                        "text": full_text,
+                        "segments": diarized_segs,
+                        "analytics": analytics,
+                        "duration_seconds": dur_s,
                     })
                     break
                 continue

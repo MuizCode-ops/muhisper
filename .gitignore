@@ -10,8 +10,9 @@ env/
 # Large model weights (too big for GitHub; copy via USB or pull from Hugging Face)
 models/
 
-# Local audio datasets & review queue WAV files
+# Local audio datasets, review queue WAV files & private meeting history
 training_data/
+meetings.db
 
 # Generated exports & archives
 exports/

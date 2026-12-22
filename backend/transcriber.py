@@ -413,9 +413,18 @@ class WhisperTranscriber:
                         }
                     )
 
+            full_text = " ".join(all_transcripts).strip()
+            try:
+                from backend.diarizer import assign_speakers, compute_meeting_analytics
+                segments = assign_speakers(normalized_audio, segments, sample_rate=16000)
+                analytics = compute_meeting_analytics(segments, full_text, total_duration)
+            except Exception:
+                analytics = {}
+
             return {
-                "text": " ".join(all_transcripts).strip(),
+                "text": full_text,
                 "segments": segments,
+                "analytics": analytics,
                 "language": getattr(info, "language", language) or language,
                 "model_id": target_model,
                 "engine": self.engine_name,
@@ -491,9 +500,18 @@ class WhisperTranscriber:
                 )
                 seg_id += 1
 
+        full_text = " ".join(all_transcripts).strip()
+        try:
+            from backend.diarizer import assign_speakers, compute_meeting_analytics
+            segments = assign_speakers(normalized_audio, segments, sample_rate=16000)
+            analytics = compute_meeting_analytics(segments, full_text, total_duration)
+        except Exception:
+            analytics = {}
+
         return {
-            "text": " ".join(all_transcripts).strip(),
+            "text": full_text,
             "segments": segments,
+            "analytics": analytics,
             "language": language,
             "model_id": target_model,
             "engine": self.engine_name,

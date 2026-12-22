@@ -28,6 +28,11 @@
       </div>
 
       <div class="header-actions">
+        <button id="openHistoryBtn" type="button" class="btn btn-secondary">
+          <i data-lucide="archive" class="icon-sm"></i>
+          <span>Sejarah</span>
+        </button>
+
         <a href="/review" class="btn btn-accent-subtle">
           <i data-lucide="headphones" class="icon-sm"></i>
           <span>Semak Audio</span>
@@ -102,6 +107,7 @@
             </h2>
             <div class="segmented" role="tablist">
               <button id="tabMic" type="button" class="tab-btn active">Mikrofon</button>
+              <button id="tabMeeting" type="button" class="tab-btn">Mesyuarat</button>
               <button id="tabLive" type="button" class="tab-btn">Live</button>
               <button id="tabUpload" type="button" class="tab-btn">Fail</button>
               <button id="tabSample" type="button" class="tab-btn">Demo</button>
@@ -129,6 +135,41 @@
               <button id="discardRecordBtn" type="button" class="discard-link">
                 <i data-lucide="trash-2" class="icon-sm"></i>
                 Buang rakaman
+              </button>
+            </div>
+          </div>
+
+          <!-- BOT-FREE MEETING CAPTURE PANEL (MIC + SYSTEM/TAB AUDIO) -->
+          <div id="panelMeeting" class="hidden live-stage">
+            <div class="live-top-row">
+              <div style="display: inline-flex; align-items: center; gap: 8px;">
+                <span id="meetingStatusDot" class="live-dot"></span>
+                <span id="meetingStatusText" class="mono" style="font-size: 11px; color: var(--text-muted); text-transform: uppercase;">BOT-FREE CAPTURE</span>
+              </div>
+              <span id="meetingTimer" class="mono" style="font-size: 14px; font-weight: 600;">00:00</span>
+            </div>
+
+            <div class="sample-box" style="gap: 8px;">
+              <p class="sample-title">Rakam Zoom, Teams atau Google Meet Tanpa Bot</p>
+              <p class="sample-desc">
+                Pilih tab panggilan atau <strong>Entire Screen</strong> dan tandakan <strong>Share audio</strong>. Audio panggilan dan mikrofon anda digabungkan secara setempat.
+              </p>
+              <label class="checkbox-label" style="margin-top: 2px;">
+                <input type="checkbox" id="meetingIncludeMic" checked>
+                <span>Sertakan mikrofon saya (rakam kedua-dua pihak)</span>
+              </label>
+            </div>
+
+            <button id="meetingRecordBtn" type="button" class="btn btn-secondary btn-lg">
+              <i data-lucide="monitor-speaker" class="icon-sm"></i>
+              <span id="meetingRecordLabel">Mula Rakam Mesyuarat</span>
+            </button>
+
+            <div id="meetingAudioContainer" class="hidden audio-review-box">
+              <audio id="meetingAudio" controls></audio>
+              <button id="discardMeetingBtn" type="button" class="discard-link">
+                <i data-lucide="trash-2" class="icon-sm"></i>
+                Buang rakaman mesyuarat
               </button>
             </div>
           </div>
@@ -265,8 +306,51 @@
 
       </div>
 
-      <!-- RIGHT COLUMN: DOCUMENT STUDIO -->
+      <!-- RIGHT COLUMN: ANALYTICS & DOCUMENT STUDIO -->
       <div class="col-stack">
+
+        <!-- MEETING ANALYTICS & SPEAKER BREAKDOWN (READ AI STYLE) -->
+        <section id="analyticsPanel" class="hidden panel" aria-label="Analitik mesyuarat">
+          <div class="panel-header">
+            <div class="panel-title-wrap">
+              <h2 class="panel-title">
+                <i data-lucide="bar-chart-3" class="icon-sm"></i>
+                Analitik Mesyuarat &amp; Penutur
+              </h2>
+              <span id="analyticsSpeakerBadge" class="mono-badge">1 penutur</span>
+            </div>
+            <span class="field-help">Klik nama penutur pada segmen untuk menukar nama</span>
+          </div>
+
+          <div class="analytics-kpi-grid">
+            <div class="kpi-cell">
+              <span class="kpi-label">Kadar Tutur</span>
+              <span id="kpiWpm" class="kpi-value mono">0 WPM</span>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-label">Perkataan</span>
+              <span id="kpiWords" class="kpi-value mono">0</span>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-label">Ketumpatan</span>
+              <span id="kpiDensity" class="kpi-value mono">0%</span>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-label">Tindakan</span>
+              <span id="kpiActions" class="kpi-value mono">0</span>
+            </div>
+          </div>
+
+          <div>
+            <div id="speakerTalkBar" class="talk-bar"></div>
+            <div id="speakerLegend" class="speaker-legend"></div>
+          </div>
+
+          <div id="actionItemsWrap" class="hidden">
+            <div class="field-label" style="margin-bottom: 6px;">Tindakan &amp; Susulan Dikesan</div>
+            <div id="actionItemsList" class="action-items-list"></div>
+          </div>
+        </section>
 
         <section class="panel" aria-label="Penjana dokumen">
           <div class="panel-header">
@@ -412,6 +496,27 @@
       <div style="display: flex; justify-content: flex-end; padding-top: 10px; border-top: 1px solid var(--border);">
         <button id="saveSettingsBtn" type="button" class="btn btn-primary">Simpan Tetapan</button>
       </div>
+    </div>
+  </div>
+
+  <!-- MEETING HISTORY & SEARCH DRAWER -->
+  <div id="historyModal" class="hidden modal-backdrop" style="justify-content: flex-end; padding: 0;">
+    <div class="history-drawer" role="dialog" aria-modal="true" aria-label="Sejarah Mesyuarat">
+      <div class="panel-header">
+        <div>
+          <h3 class="panel-title">Pustaka Mesyuarat</h3>
+          <p class="panel-sub">Disimpan setempat dalam SQLite (100% privasi)</p>
+        </div>
+        <button id="closeHistoryBtn" type="button" class="btn btn-ghost btn-icon" aria-label="Tutup">
+          <i data-lucide="x" class="icon-sm"></i>
+        </button>
+      </div>
+
+      <div style="display: flex; gap: 8px;">
+        <input type="text" id="historySearchInput" class="control-input" style="flex: 1;" placeholder="Cari tajuk, transkripsi, atau minit lepas...">
+      </div>
+
+      <div id="historyList" class="history-list custom-scroll"></div>
     </div>
   </div>
 
