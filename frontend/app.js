@@ -86,11 +86,8 @@ const llmModelName = document.getElementById("llmModelName");
 const llmApiKey = document.getElementById("llmApiKey");
 const providerBadgeText = document.getElementById("providerBadgeText");
 
-// Initialize icons and load settings
+// Initialize app and load settings
 document.addEventListener("DOMContentLoaded", () => {
-  if (window.lucide) {
-    lucide.createIcons();
-  }
   loadSettings();
   checkBackendStatus();
   initTabs();
@@ -101,6 +98,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initDocumentGeneration();
   initExport();
   initThemeToggle();
+  initTaglineReveal();
   initOptionsDrawer();
   initOutputTabs();
   initInputClear(initialPromptInput, "glossaryClearWrap", "clearGlossaryBtn");
@@ -194,15 +192,14 @@ function initAllSegIndicators() {
   });
 }
 
-// Light / Dark Theme Toggle (defaults to Warm Editorial Light)
+// Light / Dark Theme Toggle (defaults to Light)
 function initThemeToggle() {
   const btn = document.getElementById("themeToggleBtn");
   if (!btn) return;
 
   function syncIcon() {
     const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-    btn.innerHTML = `<i data-lucide="${isDark ? "sun" : "moon"}" class="icon-sm" aria-hidden="true"></i>`;
-    if (window.lucide) lucide.createIcons();
+    btn.innerHTML = `<i class="ph ph-${isDark ? "sun" : "moon"}" aria-hidden="true"></i>`;
   }
 
   syncIcon();
@@ -217,6 +214,74 @@ function initThemeToggle() {
     }
     syncIcon();
   });
+}
+
+// B11: Word-by-word scroll-illuminating Tagline Reveal
+function initTaglineReveal() {
+  const el = document.getElementById("taglineReveal");
+  if (!el) return;
+
+  let observer = null;
+  let timers = [];
+
+  function clearTimers() {
+    timers.forEach((id) => clearTimeout(id));
+    timers = [];
+  }
+
+  function buildAndObserve() {
+    clearTimers();
+    if (observer) {
+      observer.disconnect();
+      observer = null;
+    }
+
+    const rawText = (el.textContent || "").trim();
+    if (!rawText) return;
+
+    const words = rawText.split(/\s+/);
+    el.innerHTML = "";
+    const spans = words.map((word, idx) => {
+      const span = document.createElement("span");
+      span.className = "tagline-word";
+      span.textContent = idx < words.length - 1 ? `${word} ` : word;
+      el.appendChild(span);
+      return span;
+    });
+
+    const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reducedMotion || !("IntersectionObserver" in window)) {
+      spans.forEach((s) => s.classList.add("is-lit"));
+      return;
+    }
+
+    const lightUp = () => {
+      clearTimers();
+      spans.forEach((span, i) => {
+        const t = setTimeout(() => {
+          span.classList.add("is-lit");
+        }, Math.min(i * 42, 900));
+        timers.push(t);
+      });
+    };
+
+    observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            lightUp();
+            observer.disconnect();
+            break;
+          }
+        }
+      },
+      { threshold: 0.25 }
+    );
+    observer.observe(el);
+  }
+
+  buildAndObserve();
+  window.addEventListener("muhisper:langchange", buildAndObserve);
 }
 
 // #11 Input Clear with Dissolve
@@ -802,8 +867,7 @@ function initTranscribe() {
 
       polishBtn.disabled = true;
       const originalText = polishBtn.innerHTML;
-      polishBtn.innerHTML = `<i data-lucide="loader-2" class="icon-sm spin" aria-hidden="true"></i> <span>Membaiki...</span>`;
-      if (window.lucide) lucide.createIcons();
+      polishBtn.innerHTML = `<span>Membaiki...</span>`;
 
       try {
         const provider = localStorage.getItem("ai_provider") || "offline";
@@ -837,7 +901,6 @@ function initTranscribe() {
       } finally {
         polishBtn.disabled = false;
         polishBtn.innerHTML = originalText;
-        if (window.lucide) lucide.createIcons();
       }
     });
   }
@@ -1096,7 +1159,6 @@ function initDocumentGeneration() {
         <div class="skeleton-line sk-w4"></div>
       </div>
     `;
-    if (window.lucide) lucide.createIcons();
 
     try {
       const res = await fetch("/api/generate-document", {

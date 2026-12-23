@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Muhisper is a local Malaysian Malay, English, and Manglish speech-to-text studio powered by faster-whisper and custom LoRA models.">
+  <meta property="og:title" content="Muhisper | Malaysian Speech-to-Text Studio">
+  <meta property="og:description" content="Local Malaysian Malay, English, and Manglish voice-to-notes studio with meeting capture, speaker analytics, and LoRA training.">
   <title>Muhisper | Studio Transkripsi Melayu</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <script>
@@ -14,20 +17,22 @@
     })();
   </script>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js" defer></script>
-  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body data-page="main">
 
-  <!-- Borderless Minimalist Header -->
-  <header class="site-header">
-    <div class="header-inner">
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 64 64" width="30" height="30" fill="none">
+  <a href="#main-content" class="skip-link" data-i18n="skip_to_content">Langkau ke kandungan</a>
+
+  <!-- B7. Floating Compact Translucent Navigation Bar -->
+  <div class="nav-wrap">
+    <nav class="floating-nav" aria-label="Navigasi utama">
+      <a href="/" class="brand" aria-current="page">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="28" height="28" fill="none">
             <defs>
               <clipPath id="m-logo-clip">
                 <rect x="2" y="2" width="60" height="60" rx="18" ry="18"/>
@@ -40,42 +45,43 @@
               <path d="M6 44 C18 44, 24 50, 34 46 C44 42, 49 36, 66 36" stroke="var(--primary-text)" stroke-width="4.8" stroke-linecap="round"/>
             </g>
           </svg>
-        </div>
+        </span>
         <span class="brand-title">Muhisper</span>
-      </div>
+      </a>
 
-      <nav class="header-actions" aria-label="Navigasi utama">
+      <div class="nav-links">
         <button id="openHistoryBtn" type="button" class="nav-link">
-          <i data-lucide="archive" class="icon-sm" aria-hidden="true"></i>
+          <i class="ph ph-archive" aria-hidden="true"></i>
           <span data-i18n="nav_history">Sejarah</span>
         </button>
 
         <a href="/review" class="nav-link">
-          <i data-lucide="headphones" class="icon-sm" aria-hidden="true"></i>
+          <i class="ph ph-headphones" aria-hidden="true"></i>
           <span data-i18n="nav_review">Semak Audio</span>
         </a>
 
         <span class="nav-divider" aria-hidden="true"></span>
 
-        <button id="uiLangToggleBtn" type="button" class="btn btn-quiet mono" style="font-size: 11.5px; font-weight: 600; min-width: 38px;" aria-label="Switch UI language to English" title="Switch to English">EN</button>
+        <button id="uiLangToggleBtn" type="button" class="btn btn-quiet mono" style="font-size: 12px; line-height: 16px; min-width: 36px;" aria-label="Switch UI language to English" title="Switch to English">EN</button>
 
         <button id="themeToggleBtn" type="button" class="btn btn-quiet btn-icon" title="Tukar tema Cerah / Gelap" aria-label="Tukar tema Cerah atau Gelap">
-          <i data-lucide="moon" class="icon-sm" aria-hidden="true"></i>
+          <i class="ph ph-moon" aria-hidden="true"></i>
         </button>
 
         <button id="openSettingsBtn" type="button" class="btn btn-quiet btn-icon" title="Tetapan AI" aria-label="Tetapan AI">
-          <i data-lucide="sliders-horizontal" class="icon-sm" aria-hidden="true"></i>
+          <i class="ph ph-sliders-horizontal" aria-hidden="true"></i>
         </button>
-      </nav>
-    </div>
-  </header>
+      </div>
+    </nav>
+  </div>
 
-  <!-- Centered Single-Column Editorial Studio -->
-  <main class="studio-shell">
+  <!-- Centered Single-Column Studio -->
+  <main id="main-content" class="studio-shell">
 
-    <!-- Editorial Hero + Compact Pill Controls -->
+    <!-- B5. Hero Section (max-width 680px, text gradient, meaningful line break) -->
     <section class="hero-strip" aria-label="Pengenalan dan pilihan model">
-      <h1 class="hero-title" data-i18n-html="hero_main_html">Suara anda, jadi <em>nota tersusun</em>.</h1>
+      <h1 class="hero-title" data-i18n-html="hero_main_html">Suara anda,<br>jadi nota tersusun.</h1>
+      <p class="hero-sub" data-i18n="hero_main_sub">Transkripsi Bahasa Melayu, English, dan Manglish sepenuhnya pada komputer anda tanpa menghantar audio ke awan.</p>
 
       <div class="hero-controls">
         <select id="modelSelect" class="pill-select model-select" aria-label="Pilih model transkripsi">
@@ -96,7 +102,7 @@
 
         <button id="toggleOptionsBtn" type="button" class="pill-toggle options-toggle" aria-expanded="false" aria-controls="audioOptionsDrawer">
           <span data-i18n="options_toggle">Glosari &amp; Opsyen</span>
-          <i data-lucide="chevron-down" class="icon-sm options-chevron" aria-hidden="true"></i>
+          <i class="ph ph-caret-down options-chevron" aria-hidden="true"></i>
         </button>
       </div>
 
@@ -127,8 +133,8 @@
       </div>
     </section>
 
-    <!-- Primary Centered Capture Card (Wispr / ElevenLabs style) -->
-    <section class="studio-card capture-card" aria-label="Rakaman dan sumber audio">
+    <!-- Primary Capture Card -->
+    <section class="studio-card" aria-label="Rakaman dan sumber audio">
       <div class="capture-top">
         <div class="segmented" role="tablist" aria-label="Mod input audio" data-segmented>
           <span class="seg-indicator" aria-hidden="true"></span>
@@ -145,7 +151,7 @@
         <div id="panelMic" class="mic-stage" role="tabpanel" aria-labelledby="tabMic">
           <div class="record-wrap">
             <button id="recordBtn" type="button" class="record-btn" aria-label="Rakam suara">
-              <i data-lucide="mic" class="icon-lg" aria-hidden="true"></i>
+              <i class="ph ph-microphone ph-lg" aria-hidden="true"></i>
             </button>
             <span id="recordPulse" class="hidden record-ring" aria-hidden="true"></span>
           </div>
@@ -155,12 +161,12 @@
             <p id="recordStatus" class="record-status" data-i18n="mic_prompt">Tekan mikrofon untuk mula merakam</p>
           </div>
 
-          <canvas id="visualizerCanvas" width="380" height="42" class="visualizer" aria-label="Visual gelombang suara"></canvas>
+          <canvas id="visualizerCanvas" width="380" height="40" class="visualizer" aria-label="Visual gelombang suara"></canvas>
 
           <div id="micAudioContainer" class="hidden audio-review-box">
             <audio id="micAudio" controls></audio>
             <button id="discardRecordBtn" type="button" class="discard-link">
-              <i data-lucide="trash-2" class="icon-sm" aria-hidden="true"></i>
+              <i class="ph ph-trash" aria-hidden="true"></i>
               <span data-i18n="btn_discard_rec">Buang rakaman</span>
             </button>
           </div>
@@ -191,8 +197,8 @@
               <span data-i18n="meeting_include_mic">Sertakan mikrofon saya</span>
             </label>
 
-            <button id="meetingRecordBtn" type="button" class="btn btn-secondary btn-pill">
-              <i data-lucide="monitor-speaker" class="icon-sm" aria-hidden="true"></i>
+            <button id="meetingRecordBtn" type="button" class="btn btn-secondary">
+              <i class="ph ph-screencast" aria-hidden="true"></i>
               <span id="meetingRecordLabel" data-i18n="meeting_start">Mula Rakam Mesyuarat</span>
             </button>
           </div>
@@ -200,7 +206,7 @@
           <div id="meetingAudioContainer" class="hidden audio-review-box">
             <audio id="meetingAudio" controls></audio>
             <button id="discardMeetingBtn" type="button" class="discard-link">
-              <i data-lucide="trash-2" class="icon-sm" aria-hidden="true"></i>
+              <i class="ph ph-trash" aria-hidden="true"></i>
               <span data-i18n="btn_discard_rec">Buang rakaman</span>
             </button>
           </div>
@@ -228,8 +234,8 @@
             <p class="live-hint" data-i18n-html="live_hint_html">
               Gunakan <strong>Small v3</strong> atau <strong>Base</strong> untuk respons pantas pada CPU.
             </p>
-            <button id="liveToggleBtn" type="button" class="btn btn-primary btn-pill">
-              <i data-lucide="radio" class="icon-sm" aria-hidden="true"></i>
+            <button id="liveToggleBtn" type="button" class="btn btn-primary">
+              <i class="ph ph-broadcast" aria-hidden="true"></i>
               <span id="liveToggleLabel" data-i18n="live_start">Mula Live Dictation</span>
             </button>
           </div>
@@ -239,7 +245,7 @@
         <div id="panelUpload" class="hidden upload-stack" role="tabpanel" aria-labelledby="tabUpload">
           <div id="dropZone" class="dropzone" role="button" tabindex="0" aria-label="Klik atau seret fail audio untuk dimuat naik">
             <input type="file" id="audioFileInput" accept="audio/*,video/*,.mp3,.wav,.m4a,.ogg,.aac,.webm,.flac,.mp4" class="hidden">
-            <i data-lucide="upload" class="icon-md icon-muted" aria-hidden="true"></i>
+            <i class="ph ph-upload-simple ph-lg" aria-hidden="true"></i>
             <p class="dropzone-title" data-i18n="upload_title">Klik atau seret fail audio</p>
             <p class="dropzone-sub" data-i18n="upload_sub">MP3, WAV, M4A, OGG, WebM, FLAC</p>
           </div>
@@ -266,8 +272,7 @@
       <div class="capture-footer">
         <div class="capture-status-area">
           <div id="transcribingProgress" class="hidden progress-inline" aria-live="polite">
-            <i data-lucide="loader-2" class="icon-sm spin" aria-hidden="true"></i>
-            <span id="transcribeStatusMsg" class="shimmer-text" data-i18n="progress_default">Memproses audio...</span>
+            <span id="transcribeStatusMsg" data-i18n="progress_default">Memproses audio...</span>
             <span id="transcribeElapsed" class="mono meta-muted">0.0s</span>
             <div class="progress-mini-track">
               <div id="progressBar" class="progress-fill"></div>
@@ -276,15 +281,15 @@
           <span id="procStats" class="mono proc-stats"></span>
         </div>
 
-        <button id="transcribeBtn" type="button" class="btn btn-primary btn-pill">
-          <i data-lucide="play" class="icon-sm" aria-hidden="true"></i>
+        <button id="transcribeBtn" type="button" class="btn btn-primary">
+          <i class="ph ph-play" aria-hidden="true"></i>
           <span class="btn-label-swap" data-i18n="btn_transcribe">Mula Transkripsi</span>
         </button>
       </div>
     </section>
 
-    <!-- Full-Width Centered Editorial Output Sheet (Granola / Notion style) -->
-    <section class="studio-card output-card" aria-label="Hasil transkripsi, dokumen dan analitik">
+    <!-- Full-Width Output Sheet -->
+    <section class="studio-card" aria-label="Hasil transkripsi, dokumen dan analitik">
       <div class="output-header">
         <div class="segmented" role="tablist" aria-label="Bahagian hasil" data-segmented>
           <span class="seg-indicator" aria-hidden="true"></span>
@@ -299,12 +304,12 @@
         <div id="transcriptHeaderActions" class="action-cluster">
           <span id="wordCountBadge" class="quiet-meta mono">0 perkataan</span>
           <button id="polishBtn" type="button" class="btn btn-quiet" title="Kemas kini tanda baca dan ejaan" disabled>
-            <i data-lucide="spell-check" class="icon-sm" aria-hidden="true"></i>
+            <i class="ph ph-checks" aria-hidden="true"></i>
             <span data-i18n="btn_polish">Baiki</span>
           </button>
           <button id="copyTranscriptBtn" type="button" class="btn btn-quiet btn-icon" title="Salin Transkripsi" aria-label="Salin Transkripsi">
             <span class="icon-swap-wrap" aria-hidden="true">
-              <i data-lucide="copy" class="swap-default"></i>
+              <i class="ph ph-copy swap-default"></i>
               <svg class="swap-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M3 8.5L6.5 12L13 4.5"></path>
               </svg>
@@ -358,7 +363,7 @@
             <button type="button" class="template-card" data-template="custom" data-i18n="tpl_custom">Tersuai</button>
           </div>
 
-          <button id="generateDocBtn" type="button" class="btn btn-primary btn-pill">
+          <button id="generateDocBtn" type="button" class="btn btn-primary">
             <span class="btn-label-swap" data-i18n="btn_generate">Jana</span>
           </button>
         </div>
@@ -382,7 +387,7 @@
             <button id="exportMdBtn" type="button" class="btn btn-quiet" disabled>MD</button>
             <button id="copyDocBtn" type="button" class="btn btn-quiet btn-icon" title="Salin Dokumen" aria-label="Salin Dokumen" disabled>
               <span class="icon-swap-wrap" aria-hidden="true">
-                <i data-lucide="copy" class="swap-default"></i>
+                <i class="ph ph-copy swap-default"></i>
                 <svg class="swap-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M3 8.5L6.5 12L13 4.5"></path>
                 </svg>
@@ -444,7 +449,23 @@
       </div>
     </section>
 
+    <!-- B11. Mandatory Word-by-Word Scroll Tagline Reveal Section -->
+    <section class="tagline-section" aria-label="Objektif Muhisper">
+      <p id="taglineReveal" class="tagline-reveal" data-i18n="tagline_statement">
+        Setiap mesyuarat dan perbualan tempatan anda kekal peribadi pada komputer sendiri, tanpa bot awan dan tanpa langganan bulanan.
+      </p>
+    </section>
+
   </main>
+
+  <!-- B10. Minimal Footer -->
+  <footer class="site-footer">
+    <span data-i18n="footer_privacy">100% pemprosesan audio setempat. Tiada audio dihantar ke pelayan luar.</span>
+    <div class="footer-links">
+      <a href="/review" data-i18n="nav_review">Semak Audio</a>
+      <a href="https://github.com/MuizCode-ops/muhisper" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+  </footer>
 
   <!-- AI SETTINGS MODAL -->
   <div id="settingsModal" class="hidden modal-backdrop">
@@ -452,7 +473,7 @@
       <div class="panel-header">
         <h3 class="section-title" data-i18n="settings_title">Tetapan</h3>
         <button id="closeSettingsBtn" type="button" class="btn btn-quiet btn-icon" aria-label="Tutup">
-          <i data-lucide="x" class="icon-sm" aria-hidden="true"></i>
+          <i class="ph ph-x" aria-hidden="true"></i>
         </button>
       </div>
 
@@ -505,7 +526,7 @@
       </div>
 
       <div class="modal-footer">
-        <button id="saveSettingsBtn" type="button" class="btn btn-primary btn-pill" data-i18n="settings_save">Simpan Tetapan</button>
+        <button id="saveSettingsBtn" type="button" class="btn btn-primary" data-i18n="settings_save">Simpan Tetapan</button>
       </div>
     </div>
   </div>
@@ -519,7 +540,7 @@
           <p class="quiet-meta" data-i18n="history_sub">Disimpan setempat dalam SQLite</p>
         </div>
         <button id="closeHistoryBtn" type="button" class="btn btn-quiet btn-icon" aria-label="Tutup">
-          <i data-lucide="x" class="icon-sm" aria-hidden="true"></i>
+          <i class="ph ph-x" aria-hidden="true"></i>
         </button>
       </div>
 
@@ -532,9 +553,9 @@
     </div>
   </div>
 
-  <!-- Spring Toast Notification -->
+  <!-- Toast Notification -->
   <div id="toast" class="toast-bar" role="status" aria-live="polite">
-    <i data-lucide="info" class="icon-sm toast-icon" aria-hidden="true"></i>
+    <i class="ph ph-info toast-icon" aria-hidden="true"></i>
     <span id="toastMsg">Pemberitahuan</span>
     <span class="toast-progress" aria-hidden="true"></span>
   </div>
