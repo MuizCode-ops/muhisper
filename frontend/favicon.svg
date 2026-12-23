@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
-    <clipPath id="muhisper-round-clip">
-      <circle cx="32" cy="32" r="30"/>
+    <clipPath id="muhisper-squircle-clip">
+      <rect x="2" y="2" width="60" height="60" rx="18" ry="18"/>
     </clipPath>
   </defs>
-  <circle cx="32" cy="32" r="30" fill="#141517"/>
-  <g clip-path="url(#muhisper-round-clip)">
+  <rect x="2" y="2" width="60" height="60" rx="18" ry="18" fill="#141517"/>
+  <g clip-path="url(#muhisper-squircle-clip)">
     <path d="M-2 30 C12 30, 18 16, 30 16 C40 16, 46 25, 66 25" stroke="#fbfaf8" stroke-width="5.2" stroke-linecap="round"/>
     <path d="M-2 35 C14 35, 20 42, 31 32 C41 22, 48 31, 66 31" stroke="#14b8a6" stroke-width="5.8" stroke-linecap="round"/>
     <path d="M6 44 C18 44, 24 50, 34 46 C44 42, 49 36, 66 36" stroke="#fbfaf8" stroke-width="4.8" stroke-linecap="round"/>
