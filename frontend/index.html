@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Muhisper | Studio Transkripsi Melayu</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <script>
     (function () {
       try {
@@ -25,7 +26,21 @@
   <header class="site-header">
     <div class="header-inner">
       <div class="brand">
-        <div class="brand-mark" aria-hidden="true">M</div>
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="30" height="30" fill="none">
+            <defs>
+              <clipPath id="m-logo-clip">
+                <circle cx="32" cy="32" r="30"/>
+              </clipPath>
+            </defs>
+            <circle cx="32" cy="32" r="30" fill="var(--primary-bg)"/>
+            <g clip-path="url(#m-logo-clip)">
+              <path d="M-2 30 C12 30, 18 16, 30 16 C40 16, 46 25, 66 25" stroke="var(--primary-text)" stroke-width="5.2" stroke-linecap="round"/>
+              <path d="M-2 35 C14 35, 20 42, 31 32 C41 22, 48 31, 66 31" stroke="#14b8a6" stroke-width="5.8" stroke-linecap="round"/>
+              <path d="M6 44 C18 44, 24 50, 34 46 C44 42, 49 36, 66 36" stroke="var(--primary-text)" stroke-width="4.8" stroke-linecap="round"/>
+            </g>
+          </svg>
+        </div>
         <span class="brand-title">Muhisper</span>
       </div>
 

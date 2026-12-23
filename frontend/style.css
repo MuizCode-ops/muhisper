@@ -109,18 +109,17 @@ body {
 .brand { display: flex; align-items: center; gap: 10px; }
 
 .brand-mark {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  background: var(--primary-bg);
-  color: var(--primary-text);
-  font-family: 'IBM Plex Mono', monospace;
-  font-weight: 600;
-  font-size: 13.5px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  transition: transform 240ms var(--spring);
+}
+.brand:hover .brand-mark {
+  transform: scale(1.06);
 }
 
 .brand-title {

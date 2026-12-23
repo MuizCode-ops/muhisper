@@ -1,3 +1,7 @@
+<p align="left">
+  <img src="frontend/favicon.svg" alt="Muhisper Logo" width="52" height="52" />
+</p>
+
 # Muhisper
 
 Offline Malaysian Malay & Manglish Speech-to-Text studio powered by **`faster-whisper` (CTranslate2 `int8`)**, custom **LoRA fine-tuning**, an interactive **Audio Review Studio**, and an offline/API **Document & Talking Points Generator**.

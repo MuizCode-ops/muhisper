@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Semak Audio | Muhisper</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <script>
     (function () {
       try {
@@ -132,19 +133,16 @@
     }
 
     .brand-mark {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      background: var(--primary-bg);
-      color: var(--primary-text);
-      font-family: 'IBM Plex Mono', monospace;
-      font-weight: 600;
-      font-size: 13.5px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      transition: transform 240ms var(--spring);
     }
+    .brand-link:hover .brand-mark { transform: scale(1.06); }
 
     .brand-name {
       font-size: 15.5px;
@@ -716,7 +714,21 @@
     <div class="header-inner">
       <div class="brand">
         <a href="/" class="brand-link" aria-label="Kembali ke Muhisper">
-          <span class="brand-mark" aria-hidden="true">M</span>
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="30" height="30" fill="none">
+              <defs>
+                <clipPath id="m-rev-clip">
+                  <circle cx="32" cy="32" r="30"/>
+                </clipPath>
+              </defs>
+              <circle cx="32" cy="32" r="30" fill="var(--primary-bg)"/>
+              <g clip-path="url(#m-rev-clip)">
+                <path d="M-2 30 C12 30, 18 16, 30 16 C40 16, 46 25, 66 25" stroke="var(--primary-text)" stroke-width="5.2" stroke-linecap="round"/>
+                <path d="M-2 35 C14 35, 20 42, 31 32 C41 22, 48 31, 66 31" stroke="#14b8a6" stroke-width="5.8" stroke-linecap="round"/>
+                <path d="M6 44 C18 44, 24 50, 34 46 C44 42, 49 36, 66 36" stroke="var(--primary-text)" stroke-width="4.8" stroke-linecap="round"/>
+              </g>
+            </svg>
+          </span>
           <span class="brand-name">Muhisper</span>
         </a>
         <span class="crumb-sep" aria-hidden="true">/</span>

@@ -238,6 +238,14 @@ def meetings_delete(meeting_id: str):
     return {"deleted": True, "id": meeting_id}
 
 
+@app.get("/favicon.ico")
+def favicon_ico():
+    fav = BASE_DIR / "frontend" / "favicon.svg"
+    if fav.exists():
+        return FileResponse(str(fav), media_type="image/svg+xml")
+    raise HTTPException(status_code=404, detail="Favicon not found.")
+
+
 @app.get("/review")
 def review_page():
     review_html = BASE_DIR / "frontend" / "review.html"
