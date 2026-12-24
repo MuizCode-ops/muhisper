@@ -16,102 +16,90 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
   <style>
     :root {
-      /* B2 Spacing scale */
+      /* Spacing scale */
       --sp-0: 0px;
-      --sp-50: 2px;
-      --sp-100: 4px;
-      --sp-200: 8px;
-      --sp-300: 12px;
-      --sp-400: 16px;
-      --sp-500: 24px;
-      --sp-600: 32px;
-      --sp-700: 40px;
-      --sp-800: 48px;
-      --sp-900: 64px;
+      --sp-50: 4px;
+      --sp-75: 8px;
+      --sp-100: 12px;
+      --sp-200: 16px;
+      --sp-300: 24px;
+      --sp-400: 32px;
+      --sp-500: 40px;
+      --sp-600: 48px;
+      --sp-700: 64px;
 
-      /* B7 Motion curve */
+      /* Motion curve */
       --ease-base: cubic-bezier(0.22, 1, 0.36, 1);
 
-      /* B4 Color tokens (Light) */
+      /* Solid Light Theme Palette (Deep Emerald Pine) */
       --bg: #ffffff;
-      --surface: #ffffff;
-      --surface-2: #f7f7f7;
-      --surface-3: #efefef;
-      --border: #e5e5e5;
-      --border-strong: #d4d4d4;
-      --text: #0a0a0a;
-      --text-muted: #525252;
-      --text-dim: #737373;
-      --primary-bg: #0a0a0a;
+      --surface: #f2f5f4;
+      --surface-2: #e6ecea;
+      --surface-3: #d8e2df;
+      --border: #d8e2df;
+      --border-strong: #bcc9c5;
+      --text: #0e1716;
+      --text-muted: #4a5856;
+      --text-dim: #62706e;
+      --primary-bg: #0a5c54;
       --primary-text: #ffffff;
-      --primary-hover: #262626;
-      --accent: #0f766e;
-      --accent-soft: rgba(15, 118, 110, 0.10);
-      --amber: #b45309;
-      --amber-soft: rgba(180, 83, 9, 0.10);
-      --record: #dc2626;
-      --focus: #0f766e;
-      --nav-bg: rgba(255, 255, 255, 0.82);
-      --hero-grad-start: #000000;
-      --hero-grad-end: #666666;
-      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px -12px rgba(0, 0, 0, 0.06);
-      --shadow-lift: 0 4px 16px rgba(0, 0, 0, 0.08), 0 16px 36px -16px rgba(0, 0, 0, 0.12);
-      --shadow-pill: 0 1px 2px rgba(0, 0, 0, 0.08);
-      --wave-idle: #d4d4d4;
-      --wave-played: #0f766e;
-      --check-fill: #0a0a0a;
+      --primary-hover: #07443e;
+      --accent: #0a5c54;
+      --accent-soft: #e0f0ee;
+      --amber: #9a4a06;
+      --amber-soft: #fef3c7;
+      --record: #c81e1e;
+      --focus: #0a5c54;
+      --wave-idle: #bcc9c5;
+      --wave-played: #0a5c54;
+      --check-fill: #0a5c54;
       --check-ink: #ffffff;
     }
 
-    /* B4 Exact approved Dark Mode palette */
+    /* Solid Dark Theme Palette */
     [data-theme="dark"] {
-      --bg: #000000;
-      --surface: #181818;
-      --surface-2: #1f1f1f;
-      --surface-3: #272727;
-      --border: #272727;
-      --border-strong: #313131;
-      --text: #ffffff;
-      --text-muted: #a3a3a3;
-      --text-dim: #8a8a8a;
-      --primary-bg: #ffffff;
-      --primary-text: #000000;
-      --primary-hover: #e5e5e5;
+      --bg: #0a0d0c;
+      --surface: #131817;
+      --surface-2: #1b2220;
+      --surface-3: #242d2a;
+      --border: #242d2a;
+      --border-strong: #33403c;
+      --text: #f3f7f6;
+      --text-muted: #9eadab;
+      --text-dim: #7b8c89;
+      --primary-bg: #14b8a6;
+      --primary-text: #041513;
+      --primary-hover: #2dd4bf;
       --accent: #2dd4bf;
-      --accent-soft: rgba(45, 212, 191, 0.12);
+      --accent-soft: #112a27;
       --amber: #fbbf24;
-      --amber-soft: rgba(245, 158, 11, 0.14);
+      --amber-soft: #29200e;
       --record: #f43f5e;
       --focus: #2dd4bf;
-      --nav-bg: rgba(24, 24, 24, 0.82);
-      --hero-grad-start: #ffffff;
-      --hero-grad-end: #9b9b9b;
-      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.5), 0 12px 32px -16px rgba(0, 0, 0, 0.8);
-      --shadow-lift: 0 8px 24px rgba(0, 0, 0, 0.6), 0 20px 44px -18px rgba(0, 0, 0, 0.85);
-      --shadow-pill: 0 1px 3px rgba(0, 0, 0, 0.5);
-      --wave-idle: #313131;
+      --wave-idle: #33403c;
       --wave-played: #2dd4bf;
-      --check-fill: #ffffff;
-      --check-ink: #000000;
+      --check-fill: #14b8a6;
+      --check-ink: #041513;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: 'Instrument Sans', system-ui, -apple-system, sans-serif;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
       font-size: 16px;
-      line-height: 24px;
+      line-height: 1.5;
+      letter-spacing: 0;
       -webkit-font-smoothing: antialiased;
-      transition: background-color 300ms var(--ease-base), color 300ms var(--ease-base);
+      transition: background-color 240ms var(--ease-base), color 240ms var(--ease-base);
     }
 
     :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -126,107 +114,94 @@
     .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
     .ph { font-size: 16px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
 
-    /* B10 Skip to content */
+    /* Skip to content */
     .skip-link {
       position: fixed;
       top: -100px;
-      left: var(--sp-400);
+      left: var(--sp-200);
       z-index: 100;
       background: var(--primary-bg);
       color: var(--primary-text);
-      padding: var(--sp-200) var(--sp-400);
-      border-radius: 8px;
+      padding: var(--sp-75) var(--sp-100);
+      border-radius: 6px;
       font-size: 14px;
       font-weight: 600;
       text-decoration: none;
-      transition: transform 300ms var(--ease-base);
     }
-    .skip-link:focus { top: var(--sp-400); }
+    .skip-link:focus { top: var(--sp-200); }
 
-    /* B7 Floating Translucent Top Nav (B3: 16px outer / 8px pad -> 8px links) */
-    .nav-wrap {
-      position: sticky;
-      top: var(--sp-400);
-      z-index: 40;
+    /* Flat Full-Width Header (No Glass, No Floating Box, 3 Links) */
+    .site-header {
       width: 100%;
-      padding: 0 var(--sp-500);
-      margin-top: var(--sp-400);
+      background: var(--bg);
     }
 
-    .floating-nav {
+    .header-inner {
       max-width: 1040px;
+      width: 100%;
       margin: 0 auto;
-      background: var(--nav-bg);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: 16px;
       padding: var(--sp-200) var(--sp-300);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: var(--sp-400);
+      gap: var(--sp-200);
       flex-wrap: wrap;
-      box-shadow: var(--shadow-card);
     }
 
-    .nav-left {
+    .header-left {
       display: flex;
       align-items: center;
-      gap: var(--sp-300);
+      gap: var(--sp-400);
       flex-wrap: wrap;
     }
 
     .brand-link {
       display: inline-flex;
       align-items: center;
-      gap: var(--sp-200);
+      gap: var(--sp-75);
       text-decoration: none;
       color: var(--text);
-      padding: var(--sp-100) var(--sp-200) var(--sp-100) var(--sp-100);
-      border-radius: 8px;
     }
 
     .brand-mark {
       width: 28px;
       height: 28px;
-      border-radius: 8px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      transition: transform 300ms var(--ease-base);
     }
-    .brand-link:hover .brand-mark { transform: scale(1.05); }
 
     .brand-name {
       font-size: 16px;
       font-weight: 700;
-      letter-spacing: -0.02em;
-      line-height: 20px;
+      letter-spacing: 0;
+      line-height: 24px;
     }
 
     .nav-links {
       display: flex;
       align-items: center;
-      gap: var(--sp-100);
+      gap: var(--sp-75);
+      flex-wrap: wrap;
     }
 
     .nav-link {
       display: inline-flex;
       align-items: center;
-      padding: var(--sp-200) var(--sp-300);
-      border-radius: 8px;
+      padding: var(--sp-75) var(--sp-100);
+      border-radius: 6px;
       font-size: 14px;
       font-weight: 500;
       line-height: 20px;
       color: var(--text-muted);
       text-decoration: none;
+      white-space: nowrap;
       transition: background-color 200ms var(--ease-base), color 200ms var(--ease-base);
     }
-    .nav-link:hover { background: var(--surface-2); color: var(--text); }
+    .nav-link:hover { background: var(--surface); color: var(--text); }
     .nav-link[aria-current="page"] {
-      background: var(--surface-2);
+      background: var(--surface);
       color: var(--text);
       font-weight: 600;
     }
@@ -234,18 +209,18 @@
     .header-actions {
       display: flex;
       align-items: center;
-      gap: var(--sp-200);
+      gap: var(--sp-75);
       flex-wrap: wrap;
     }
 
     .quiet-stats {
-      font-size: 12px;
-      line-height: 16px;
+      font-size: 13px;
+      line-height: 18px;
       color: var(--text-dim);
       display: inline-flex;
       align-items: center;
-      gap: var(--sp-200);
-      padding-right: var(--sp-200);
+      gap: var(--sp-75);
+      padding-right: var(--sp-75);
     }
     .quiet-stats strong {
       color: var(--text);
@@ -253,14 +228,14 @@
       display: inline-block;
     }
 
-    /* Buttons */
+    /* Crisp Buttons (6px radius, No Pills) */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: var(--sp-200);
-      padding: var(--sp-200) var(--sp-400);
-      border-radius: 8px;
+      gap: var(--sp-75);
+      padding: 10px var(--sp-200);
+      border-radius: 6px;
       font-family: inherit;
       font-size: 14px;
       font-weight: 600;
@@ -269,33 +244,33 @@
       border: 1px solid transparent;
       text-decoration: none;
       white-space: nowrap;
-      transition: transform 200ms var(--ease-base), background-color 200ms var(--ease-base), border-color 200ms var(--ease-base), color 200ms var(--ease-base), opacity 200ms var(--ease-base);
+      transition: transform 200ms var(--ease-base), background-color 200ms var(--ease-base), color 200ms var(--ease-base), opacity 200ms var(--ease-base);
     }
     .btn:active:not(:disabled):not(.disabled) { transform: scale(0.98); }
     .btn:disabled, .btn.disabled { opacity: 0.4; cursor: not-allowed; }
-    .btn-pill { border-radius: 999px; padding: var(--sp-200) var(--sp-400); }
+    .btn-pill { border-radius: 6px; padding: 10px var(--sp-200); }
 
     .btn-primary { background: var(--primary-bg); color: var(--primary-text); }
     .btn-primary:hover:not(:disabled):not(.disabled) { background: var(--primary-hover); }
 
-    .btn-secondary { background: var(--surface-2); color: var(--text); border-color: var(--border); }
-    .btn-secondary:hover:not(:disabled) { background: var(--surface-3); border-color: var(--border-strong); }
+    .btn-secondary { background: var(--surface-2); color: var(--text); }
+    .btn-secondary:hover:not(:disabled) { background: var(--surface-3); }
 
     .btn-quiet {
       background: transparent;
       color: var(--text-muted);
       font-size: 14px;
       font-weight: 500;
-      padding: var(--sp-200) var(--sp-300);
-      border-radius: 8px;
+      padding: var(--sp-75) var(--sp-100);
+      border-radius: 6px;
     }
-    .btn-quiet:hover:not(:disabled) { background: var(--surface-2); color: var(--text); }
+    .btn-quiet:hover:not(:disabled) { background: var(--surface); color: var(--text); }
 
     .btn-icon {
-      padding: var(--sp-200);
+      padding: var(--sp-75);
       min-width: 36px;
       min-height: 36px;
-      border-radius: 8px;
+      border-radius: 6px;
     }
 
     /* Main Container */
@@ -303,49 +278,46 @@
       max-width: 1040px;
       width: 100%;
       margin: 0 auto;
-      padding: var(--sp-700) var(--sp-500) var(--sp-900);
+      padding: var(--sp-500) var(--sp-300) var(--sp-700);
       display: flex;
       flex-direction: column;
-      gap: var(--sp-600);
+      gap: var(--sp-500);
       flex: 1;
     }
 
-    /* B5 Hero Strip: Text gradient, max-width 680px, single typeface */
+    /* Left-Aligned Solid Large Hero */
     .hero-strip {
       display: flex;
       flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: var(--sp-500);
+      align-items: flex-start;
+      text-align: left;
+      gap: var(--sp-300);
     }
 
     .hero-title {
-      max-width: 680px;
-      font-size: clamp(2.25rem, 5vw, 3rem);
+      max-width: 780px;
+      font-size: clamp(2.25rem, 5.2vw, 3.5rem);
       font-weight: 700;
-      letter-spacing: -0.03em;
+      letter-spacing: 0;
       line-height: 1.08;
-      background: linear-gradient(180deg, var(--hero-grad-start) 0%, var(--hero-grad-end) 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
+      color: var(--text);
     }
 
     .hero-controls {
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: var(--sp-200);
+      justify-content: flex-start;
+      gap: var(--sp-75);
       flex-wrap: wrap;
       max-width: 100%;
     }
 
     .pill-select {
-      background: var(--surface);
+      background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: var(--sp-200) var(--sp-400);
+      border-radius: 6px;
+      padding: 10px var(--sp-200);
       font-family: inherit;
       font-size: 14px;
       font-weight: 500;
@@ -356,26 +328,26 @@
     }
     .pill-select:hover { border-color: var(--border-strong); }
 
-    /* Two-Pane Review Studio */
+    /* Two-Pane Review Studio (Asymmetric: Tinted Pane + Open Canvas Queue) */
     .review-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 320px;
-      gap: var(--sp-500);
+      grid-template-columns: minmax(0, 1fr) 310px;
+      gap: var(--sp-400);
       align-items: start;
     }
 
-    .studio-card {
+    .review-pane {
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      box-shadow: var(--shadow-card);
+      border: none;
+      box-shadow: none;
+      border-radius: 12px;
       overflow: hidden;
       min-width: 0;
-      transition: background-color 300ms var(--ease-base), border-color 300ms var(--ease-base);
+      transition: background-color 240ms var(--ease-base);
     }
 
     .progress-track {
-      height: 3px;
+      height: 4px;
       background: var(--surface-2);
       width: 100%;
     }
@@ -387,50 +359,52 @@
     }
 
     .review-body {
-      padding: var(--sp-500);
+      padding: var(--sp-300);
       display: flex;
       flex-direction: column;
-      gap: var(--sp-500);
+      gap: var(--sp-300);
     }
 
     .clip-meta {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: var(--sp-300);
+      gap: var(--sp-100);
       flex-wrap: wrap;
     }
 
     .clip-meta-left, .clip-meta-right {
       display: flex;
       align-items: center;
-      gap: var(--sp-300);
+      gap: var(--sp-100);
       flex-wrap: wrap;
     }
 
     .clip-id {
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 700;
       line-height: 20px;
       color: var(--text);
     }
 
+    /* Plain colored text status, no pill capsule */
     .badge {
       display: inline-flex;
       align-items: center;
-      padding: var(--sp-50) var(--sp-200);
-      border-radius: 999px;
-      font-size: 12px;
+      padding: 0;
+      background: transparent;
+      border-radius: 0;
+      font-size: 13px;
       font-weight: 600;
-      line-height: 16px;
+      line-height: 18px;
     }
-    .badge-pending { background: var(--surface-2); color: var(--text-muted); }
-    .badge-approved { background: var(--accent-soft); color: var(--accent); }
-    .badge-skipped { background: var(--amber-soft); color: var(--amber); }
+    .badge-pending { color: var(--text-dim); }
+    .badge-approved { color: var(--accent); }
+    .badge-skipped { color: var(--amber); }
 
     .clip-info {
-      font-size: 12px;
-      line-height: 16px;
+      font-size: 13px;
+      line-height: 18px;
       color: var(--text-dim);
     }
 
@@ -438,7 +412,7 @@
     .craft-check {
       display: inline-flex;
       align-items: center;
-      gap: var(--sp-200);
+      gap: var(--sp-75);
       font-size: 14px;
       font-weight: 500;
       line-height: 20px;
@@ -458,7 +432,7 @@
       height: 18px;
       border-radius: 4px;
       border: 1.5px solid var(--border-strong);
-      background: var(--surface);
+      background: var(--bg);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -482,15 +456,15 @@
     }
     .craft-check-input:checked + .craft-check-box .craft-check-path { stroke-dashoffset: 0; }
 
-    /* Waveform & Audio Controls (B3: 12px card inner panel) */
+    /* Waveform & Audio Controls (No Border, Tonal Contrast) */
     .audio-panel {
       background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: var(--sp-400);
+      border: none;
+      border-radius: 8px;
+      padding: var(--sp-200);
       display: flex;
       flex-direction: column;
-      gap: var(--sp-300);
+      gap: var(--sp-100);
     }
 
     .waveform-wrap {
@@ -498,7 +472,7 @@
       height: 76px;
       width: 100%;
       cursor: pointer;
-      border-radius: 8px;
+      border-radius: 6px;
       overflow: hidden;
     }
 
@@ -508,37 +482,36 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: var(--sp-300);
+      gap: var(--sp-100);
       flex-wrap: wrap;
     }
 
     .player-left {
       display: flex;
       align-items: center;
-      gap: var(--sp-200);
+      gap: var(--sp-75);
       flex-wrap: wrap;
     }
 
     .time-readout {
-      font-size: 12px;
-      line-height: 16px;
+      font-size: 13px;
+      line-height: 18px;
       color: var(--text-dim);
-      margin-left: var(--sp-100);
+      margin-left: var(--sp-50);
     }
 
-    /* B3 Nested Radius Segmented Controls: 12px outer / 4px pad -> 8px inner */
+    /* Segmented Controls (8px outer, 6px inner) */
     .segmented {
       position: relative;
       display: inline-flex;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: var(--sp-100);
+      background: var(--bg);
+      border: none;
+      border-radius: 8px;
+      padding: var(--sp-50);
       gap: var(--sp-50);
     }
     .segmented-rail {
-      background: var(--surface-2);
-      border-color: var(--border);
+      background: var(--surface);
       width: 100%;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -548,16 +521,14 @@
       top: 4px;
       left: 0;
       height: calc(100% - 8px);
-      border-radius: 8px;
-      background: var(--surface);
-      box-shadow: var(--shadow-pill);
+      border-radius: 6px;
+      background: var(--surface-2);
       pointer-events: none;
       z-index: 0;
       transition: transform 300ms var(--ease-base), width 300ms var(--ease-base);
     }
-    .segmented:not(.segmented-rail) .seg-indicator {
-      background: var(--surface-2);
-      box-shadow: none;
+    .segmented-rail .seg-indicator {
+      background: var(--bg);
     }
 
     .speed-btn, .filter-tab {
@@ -566,46 +537,45 @@
       background: transparent;
       border: none;
       color: var(--text-muted);
-      font-size: 12px;
+      font-family: inherit;
+      font-size: 13px;
       font-weight: 500;
-      line-height: 16px;
-      padding: var(--sp-200) var(--sp-300);
-      border-radius: 8px;
+      line-height: 18px;
+      padding: var(--sp-75) var(--sp-100);
+      border-radius: 6px;
       cursor: pointer;
       white-space: nowrap;
       transition: color 200ms var(--ease-base);
     }
-    .speed-btn { font-family: 'IBM Plex Mono', monospace; }
-    .filter-tab { font-family: inherit; padding: var(--sp-200) var(--sp-100); }
+    .filter-tab { padding: var(--sp-75) var(--sp-50); }
     .speed-btn:hover, .filter-tab:hover { color: var(--text); }
     .speed-btn.active, .filter-tab.active { color: var(--text); font-weight: 600; }
 
     /* Transcript Editor */
-    .editor-section { display: flex; flex-direction: column; gap: var(--sp-200); }
-    .editor-header { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-300); flex-wrap: wrap; }
+    .editor-section { display: flex; flex-direction: column; gap: var(--sp-75); }
+    .editor-header { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-100); flex-wrap: wrap; }
     .editor-label { font-size: 14px; font-weight: 600; line-height: 20px; color: var(--text); }
-    .editor-hints { display: flex; align-items: center; gap: var(--sp-300); font-size: 12px; line-height: 16px; }
+    .editor-hints { display: flex; align-items: center; gap: var(--sp-100); font-size: 13px; line-height: 18px; }
     .edited-tag { color: var(--amber); font-weight: 600; display: none; }
     .edited-tag.visible { display: inline; }
-    .link-btn { background: none; border: none; color: var(--text-muted); font-size: 12px; line-height: 16px; cursor: pointer; text-decoration: underline; font-family: inherit; }
+    .link-btn { background: none; border: none; color: var(--text-muted); font-size: 13px; line-height: 18px; cursor: pointer; text-decoration: underline; font-family: inherit; }
     .link-btn:hover { color: var(--text); }
 
     textarea#transcriptInput {
       width: 100%;
       min-height: 128px;
       resize: vertical;
-      background: var(--surface-2);
+      background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: var(--sp-400);
-      font-family: 'Instrument Sans', system-ui, sans-serif;
+      border-radius: 6px;
+      padding: var(--sp-200);
+      font-family: inherit;
       font-size: 16px;
       line-height: 24px;
-      transition: border-color 200ms var(--ease-base), background-color 200ms var(--ease-base);
+      transition: border-color 200ms var(--ease-base);
     }
     textarea#transcriptInput:focus {
-      background: var(--surface);
       border-color: var(--accent);
     }
 
@@ -613,69 +583,71 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: var(--sp-300);
+      gap: var(--sp-100);
       flex-wrap: wrap;
     }
-    .action-primary-group { display: flex; align-items: center; gap: var(--sp-200); flex-wrap: wrap; }
+    .action-primary-group { display: flex; align-items: center; gap: var(--sp-75); flex-wrap: wrap; }
 
     .shortcut-bar {
       display: flex;
       align-items: center;
-      gap: var(--sp-400);
+      gap: var(--sp-200);
       flex-wrap: wrap;
-      font-size: 12px;
-      line-height: 16px;
+      font-size: 13px;
+      line-height: 18px;
       color: var(--text-dim);
     }
     kbd {
       display: inline-block;
-      padding: var(--sp-50) var(--sp-200);
+      padding: 2px 6px;
       border-radius: 4px;
-      border: 1px solid var(--border-strong);
       background: var(--surface-2);
       color: var(--text-muted);
       font-family: 'IBM Plex Mono', monospace;
       font-size: 12px;
       line-height: 16px;
-      margin-right: var(--sp-100);
+      margin-right: 4px;
     }
 
     /* States */
     .state-box {
       text-align: center;
-      padding: var(--sp-800) var(--sp-500);
+      padding: var(--sp-600) var(--sp-300);
       display: none;
       flex-direction: column;
       align-items: center;
-      gap: var(--sp-300);
+      gap: var(--sp-100);
     }
     .state-box.visible { display: flex; }
-    .state-box h2 { font-size: 24px; font-weight: 700; line-height: 32px; letter-spacing: -0.02em; color: var(--text); }
+    .state-box h2 { font-size: 24px; font-weight: 700; line-height: 32px; letter-spacing: 0; color: var(--text); }
     .state-box p { color: var(--text-muted); font-size: 14px; line-height: 20px; max-width: 400px; }
 
-    /* Queue Sidebar Card */
+    /* Queue Rail (Open Canvas, Breaks Up Matching Cards) */
     .queue-rail {
+      background: transparent;
+      border: none;
+      box-shadow: none;
       display: flex;
       flex-direction: column;
-      max-height: calc(100dvh - 140px);
+      max-height: calc(100dvh - 120px);
       position: sticky;
-      top: 96px;
+      top: 24px;
     }
     .rail-header {
-      padding: var(--sp-400);
-      display: flex;
-      flex-direction: column;
-      gap: var(--sp-300);
-    }
-    .rail-title-row { display: flex; align-items: center; justify-content: space-between; }
-    .rail-title { font-size: 14px; font-weight: 700; line-height: 20px; color: var(--text); }
-
-    .queue-list {
-      overflow-y: auto;
-      padding: 0 var(--sp-200) var(--sp-200);
+      padding: 0 0 var(--sp-100);
       display: flex;
       flex-direction: column;
       gap: var(--sp-100);
+    }
+    .rail-title-row { display: flex; align-items: center; justify-content: space-between; }
+    .rail-title { font-size: 15px; font-weight: 700; line-height: 22px; color: var(--text); }
+
+    .queue-list {
+      overflow-y: auto;
+      padding: var(--sp-50) 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-50);
       flex: 1;
     }
     .queue-list::-webkit-scrollbar { width: 4px; }
@@ -685,23 +657,23 @@
       text-align: left;
       width: 100%;
       background: transparent;
-      border: 1px solid transparent;
-      border-radius: 8px;
-      padding: var(--sp-300);
+      border: none;
+      border-radius: 6px;
+      padding: var(--sp-100);
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      gap: var(--sp-100);
+      gap: 4px;
       color: var(--text);
       font-family: inherit;
-      transition: background-color 200ms var(--ease-base), border-color 200ms var(--ease-base);
+      transition: background-color 200ms var(--ease-base);
     }
-    .queue-item:hover { background: var(--surface-2); }
-    .queue-item.active { background: var(--surface-2); border-color: var(--border-strong); }
+    .queue-item:hover { background: var(--surface); }
+    .queue-item.active { background: var(--surface-2); }
     .qi-top { display: flex; align-items: center; justify-content: space-between; font-size: 12px; line-height: 16px; color: var(--text-dim); }
     .qi-text { font-size: 14px; line-height: 20px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 999px; margin-right: var(--sp-200); }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; }
     .dot-pending { background: var(--border-strong); }
     .dot-approved { background: var(--accent); }
     .dot-skipped { background: var(--amber); }
@@ -729,12 +701,11 @@
       background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border-strong);
-      border-radius: 12px;
-      padding: var(--sp-300) var(--sp-400);
+      border-radius: 8px;
+      padding: var(--sp-100) var(--sp-200);
       font-size: 14px;
       font-weight: 500;
       line-height: 20px;
-      box-shadow: var(--shadow-lift);
       overflow: hidden;
       opacity: 0;
       transform: translateY(12px);
@@ -755,35 +726,41 @@
     .toast-bar.is-open .toast-progress { animation: toast-drain 2400ms linear forwards; }
     @keyframes toast-drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 
-    /* B10 Minimal Footer */
+    /* Minimal Footer */
     .site-footer {
       max-width: 1040px;
       width: 100%;
       margin: 0 auto;
-      padding: var(--sp-500) var(--sp-500) var(--sp-600);
+      padding: var(--sp-400) var(--sp-300) var(--sp-500);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: var(--sp-400);
+      gap: var(--sp-200);
       flex-wrap: wrap;
-      font-size: 12px;
-      line-height: 16px;
+      font-size: 13px;
+      line-height: 18px;
       color: var(--text-dim);
     }
+    .footer-meta { display: inline-flex; align-items: center; gap: var(--sp-75); flex-wrap: wrap; }
+    .footer-links { display: inline-flex; align-items: center; gap: var(--sp-200); }
+    .footer-links a { color: var(--text-dim); text-decoration: none; transition: color 200ms var(--ease-base); }
+    .footer-links a:hover { color: var(--text); }
 
     @media (max-width: 960px) {
       .review-grid { grid-template-columns: 1fr; }
       .queue-rail { position: static; max-height: 400px; }
     }
     @media (max-width: 768px) {
-      .nav-wrap { padding: 0 var(--sp-400); }
-      .studio-shell { padding: var(--sp-500) var(--sp-400) var(--sp-800); gap: var(--sp-500); }
-      .review-body { padding: var(--sp-400); }
+      .header-inner { padding: var(--sp-200); gap: var(--sp-100); }
+      .header-left { gap: var(--sp-200); }
+      .studio-shell { padding: var(--sp-300) var(--sp-200) var(--sp-600); gap: var(--sp-400); }
+      .review-body { padding: var(--sp-200); }
       .quiet-stats { display: none; }
+      .site-footer { padding: var(--sp-300) var(--sp-200) var(--sp-400); }
     }
     @media (max-width: 640px) {
       textarea#transcriptInput { font-size: 16px; }
-      .toast-bar { left: var(--sp-300); right: var(--sp-300); bottom: calc(12px + env(safe-area-inset-bottom)); }
+      .toast-bar { left: var(--sp-100); right: var(--sp-100); bottom: calc(12px + env(safe-area-inset-bottom)); }
     }
     @media (pointer: coarse) {
       .shortcut-bar { display: none; }
@@ -792,11 +769,11 @@
   </style>
 </head>
 <body data-page="review">
-  <a href="#main-content" class="skip-link" data-i18n="skip_to_content">Langkau ke kandungan utama</a>
+  <a href="#main-content" class="skip-link" data-i18n="skip_to_content">Langkau ke kandungan</a>
 
-  <div class="nav-wrap">
-    <header class="floating-nav">
-      <div class="nav-left">
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-left">
         <a href="/" class="brand-link" aria-label="Kembali ke Muhisper">
           <span class="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 64 64" width="28" height="28" fill="none">
@@ -818,12 +795,13 @@
 
         <nav class="nav-links" aria-label="Navigasi utama">
           <a href="/" class="nav-link" data-i18n="nav_transcribe">Transkripsi</a>
+          <a href="/#history" class="nav-link" data-i18n="nav_history">Sejarah</a>
           <a href="/review" class="nav-link" aria-current="page" data-i18n="nav_review">Semak Audio</a>
         </nav>
       </div>
 
       <div class="header-actions">
-        <div class="quiet-stats mono">
+        <div class="quiet-stats">
           <span><strong id="statApproved">0</strong> <span data-i18n="review_stat_approved">sah</span></span>
           <span>&middot;</span>
           <span><strong id="statPending">0</strong> <span data-i18n="review_stat_pending">tunggu</span></span>
@@ -831,23 +809,23 @@
           <span id="statMinutes">0.0 min</span>
         </div>
 
-        <button id="uiLangToggleBtn" type="button" class="btn btn-quiet mono" style="font-size: 12px; font-weight: 600; min-width: 40px;" aria-label="Switch UI language to English" title="Switch to English">EN</button>
+        <button id="uiLangToggleBtn" type="button" class="btn btn-quiet" style="font-size: 13px; min-width: 40px;" aria-label="Switch UI language to English" title="Switch to English">EN</button>
 
         <button id="themeToggleBtn" type="button" class="btn btn-quiet btn-icon" title="Tukar tema Cerah / Gelap" aria-label="Tukar tema Cerah atau Gelap">
           <i id="themeIcon" class="ph ph-moon" aria-hidden="true"></i>
         </button>
 
-        <a id="exportZipBtn" href="/api/dataset/export-zip" class="btn btn-primary btn-pill disabled" aria-disabled="true" tabindex="-1">
+        <a id="exportZipBtn" href="/api/dataset/export-zip" class="btn btn-primary disabled" aria-disabled="true" tabindex="-1">
           <i class="ph ph-download-simple" aria-hidden="true"></i>
           <span id="exportZipLabel" data-i18n="btn_export_zip">Eksport .zip</span>
         </a>
       </div>
-    </header>
-  </div>
+    </div>
+  </header>
 
   <main id="main-content" class="studio-shell">
     <section class="hero-strip" aria-label="Pilih sumber dataset">
-      <h1 class="hero-title" data-i18n-html="hero_review_html">Semak audio,<br>latih model anda.</h1>
+      <h1 class="hero-title" data-i18n-html="hero_review_html">Semak audio untuk latih model Whisper</h1>
 
       <div class="hero-controls">
         <select id="datasetSelect" class="pill-select" aria-label="Sumber dataset untuk dimuat turun">
@@ -856,37 +834,37 @@
           <option value="mjwong/SASRBench-v1">SASRBench Singlish / Manglish</option>
         </select>
 
-        <button id="fetchMoreBtn" type="button" class="btn btn-secondary btn-pill" data-i18n="review_fetch_more">Muat Turun +20 Klip</button>
+        <button id="fetchMoreBtn" type="button" class="btn btn-secondary" data-i18n="review_fetch_more">Muat Turun +20 Klip</button>
       </div>
     </section>
 
     <div class="review-grid">
-      <section class="studio-card" aria-label="Penyunting semakan klip">
+      <section class="review-pane" aria-label="Penyunting semakan klip">
         <div class="progress-track">
           <div id="progressFill" class="progress-fill"></div>
         </div>
 
         <div id="loadingState" class="state-box visible">
-          <h2 data-i18n="review_loading_title">Memuatkan barisan audio...</h2>
-          <p data-i18n="review_loading_desc">Mengambil senarai klip Melayu dan Manglish dari pelayan tempatan.</p>
+          <h2 data-i18n="review_loading_title">Memuatkan barisan audio</h2>
+          <p data-i18n="review_loading_desc">Mengambil klip dari pelayan tempatan.</p>
         </div>
 
         <div id="errorState" class="state-box">
           <h2 data-i18n="review_error_title">Gagal memuatkan barisan</h2>
-          <p id="errorMessage" data-i18n="review_error_desc">Pastikan pelayan Muhisper sedang berjalan pada port 8000.</p>
-          <button id="retryQueueBtn" type="button" class="btn btn-secondary btn-pill" data-i18n="btn_retry">Cuba Lagi</button>
+          <p id="errorMessage" data-i18n="review_error_desc">Pastikan pelayan berjalan pada port 8000.</p>
+          <button id="retryQueueBtn" type="button" class="btn btn-secondary" data-i18n="btn_retry">Cuba Lagi</button>
         </div>
 
         <div id="editorBody" class="review-body" style="display: none;">
           <div class="clip-meta">
             <div class="clip-meta-left">
-              <span id="clipId" class="clip-id mono"></span>
+              <span id="clipId" class="clip-id"></span>
               <span id="clipStatusBadge" class="badge badge-pending">menunggu</span>
-              <span id="clipMetaInfo" class="clip-info mono"></span>
+              <span id="clipMetaInfo" class="clip-info"></span>
             </div>
 
             <div class="clip-meta-right">
-              <select id="langSelect" class="pill-select" style="padding: 4px 12px; font-size: 12px;" aria-label="Bahasa klip">
+              <select id="langSelect" class="pill-select" style="padding: 6px 12px; font-size: 13px;" aria-label="Bahasa klip">
                 <option value="ms" selected>Bahasa Melayu</option>
                 <option value="en">English</option>
               </select>
@@ -910,7 +888,7 @@
 
             <div class="player-controls">
               <div class="player-left">
-                <button id="playPauseBtn" type="button" class="btn btn-primary btn-pill" data-i18n="review_play">Main</button>
+                <button id="playPauseBtn" type="button" class="btn btn-primary" data-i18n="review_play">Main</button>
                 <button id="replayBtn" type="button" class="btn btn-quiet" data-i18n="review_replay">Ulang</button>
                 <span id="timeReadout" class="time-readout mono">0:00 / 0:00</span>
               </div>
@@ -927,7 +905,7 @@
 
           <div class="editor-section">
             <div class="editor-header">
-              <label for="transcriptInput" class="editor-label" data-i18n="review_editor_label">Transkripsi (sunting jika perlu)</label>
+              <label for="transcriptInput" class="editor-label" data-i18n="review_editor_label">Transkripsi</label>
               <div class="editor-hints">
                 <span id="editedTag" class="edited-tag" data-i18n="review_edited">Disunting</span>
                 <button id="resetDraftBtn" type="button" class="link-btn" data-i18n="review_reset_draft">Set semula draf</button>
@@ -938,8 +916,8 @@
 
           <div class="action-bar">
             <div class="action-primary-group">
-              <button id="approveBtn" type="button" class="btn btn-primary btn-pill" data-i18n="review_approve">Sahkan &amp; Seterusnya</button>
-              <button id="skipBtn" type="button" class="btn btn-secondary btn-pill" data-i18n="review_skip">Langkau</button>
+              <button id="approveBtn" type="button" class="btn btn-primary" data-i18n="review_approve">Sahkan &amp; Simpan ke Dataset</button>
+              <button id="skipBtn" type="button" class="btn btn-secondary" data-i18n="review_skip">Langkau</button>
             </div>
             <button id="undoBtn" type="button" class="btn btn-quiet" disabled data-i18n="review_undo">Buat Asal</button>
           </div>
@@ -954,19 +932,19 @@
 
         <div id="emptyState" class="state-box">
           <h2 data-i18n="review_empty_title">Semua klip telah disemak</h2>
-          <p id="emptyMessage" data-i18n="review_empty_desc">Muat turun dataset .zip untuk Google Colab atau tarik 20 klip baharu.</p>
+          <p id="emptyMessage" data-i18n="review_empty_desc">Eksport .zip atau muat turun 20 klip baharu.</p>
           <div style="display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; justify-content: center;">
-            <button id="emptyFetchBtn" type="button" class="btn btn-secondary btn-pill" data-i18n="review_fetch_more">Muat Turun +20 Klip</button>
-            <a id="emptyExportBtn" href="/api/dataset/export-zip" class="btn btn-primary btn-pill" data-i18n="btn_export_zip">Eksport .zip</a>
+            <button id="emptyFetchBtn" type="button" class="btn btn-secondary" data-i18n="review_fetch_more">Muat Turun +20 Klip</button>
+            <a id="emptyExportBtn" href="/api/dataset/export-zip" class="btn btn-primary" data-i18n="btn_export_zip">Eksport .zip</a>
           </div>
         </div>
       </section>
 
-      <aside class="studio-card queue-rail" aria-label="Senarai barisan audio">
+      <aside class="queue-rail" aria-label="Senarai barisan audio">
         <div class="rail-header">
           <div class="rail-title-row">
             <span class="rail-title" data-i18n="review_queue_title">Barisan</span>
-            <span id="railCount" class="mono" style="font-size: 12px; color: var(--text-dim);">0 / 0</span>
+            <span id="railCount" style="font-size: 13px; color: var(--text-dim);">0 / 0</span>
           </div>
           <div class="segmented segmented-rail" role="tablist" aria-label="Tapis barisan klip" data-segmented>
             <span class="seg-indicator" aria-hidden="true"></span>
@@ -982,8 +960,15 @@
   </main>
 
   <footer class="site-footer">
-    <span>Muhisper</span>
-    <span data-i18n="footer_privacy">Diproses secara tempatan pada peranti anda.</span>
+    <div class="footer-meta">
+      <span data-i18n="footer_credit">Dibina oleh Muiz</span>
+      <span>&middot;</span>
+      <span data-i18n="footer_privacy">Percuma &middot; 100% luar talian</span>
+    </div>
+    <div class="footer-links">
+      <a href="/" data-i18n="nav_transcribe">Transkripsi</a>
+      <a href="https://github.com/MuizCode-ops/muhisper" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
   </footer>
 
   <div id="toast" class="toast-bar" role="status" aria-live="polite">
@@ -1258,7 +1243,7 @@
         const div = document.createElement('div');
         div.style.padding = '32px 12px';
         div.style.textAlign = 'center';
-        div.style.fontSize = '12px';
+        div.style.fontSize = '13px';
         div.style.color = 'var(--text-dim)';
         div.textContent = tr('review_queue_empty', 'Tiada klip dalam tapisan ini.');
         queueList.appendChild(div);
@@ -1270,7 +1255,7 @@
         btn.type = 'button';
         btn.className = `queue-item${it.id === state.currentId ? ' active' : ''}`;
         btn.innerHTML = `
-          <div class="qi-top mono">
+          <div class="qi-top">
             <span><span class="dot dot-${it.status}"></span>${it.id}</span>
             <span>${it.duration_s}s</span>
           </div>
@@ -1334,8 +1319,8 @@
       const midY = h / 2;
 
       const styles = getComputedStyle(document.documentElement);
-      const playedColor = styles.getPropertyValue('--wave-played').trim() || '#0f766e';
-      const idleColor = styles.getPropertyValue('--wave-idle').trim() || '#d4d4d4';
+      const playedColor = styles.getPropertyValue('--wave-played').trim() || '#0a5c54';
+      const idleColor = styles.getPropertyValue('--wave-idle').trim() || '#bcc9c5';
 
       for (let i = 0; i < count; i++) {
         const x = i * (barW + gap);

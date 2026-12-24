@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Muhisper is a local Malaysian Malay, English, and Manglish speech-to-text studio powered by faster-whisper and custom LoRA models.">
+  <meta name="description" content="Muhisper turns Malaysian Malay, English, and Manglish speech into text locally on your computer.">
   <meta property="og:title" content="Muhisper | Malaysian Speech-to-Text Studio">
-  <meta property="og:description" content="Local Malaysian Malay, English, and Manglish voice-to-notes studio with meeting capture, speaker analytics, and LoRA training.">
+  <meta property="og:description" content="Free offline Malaysian Malay, English, and Manglish speech-to-text studio.">
   <title>Muhisper | Studio Transkripsi Melayu</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <script>
@@ -20,49 +20,45 @@
   <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body data-page="main">
 
   <a href="#main-content" class="skip-link" data-i18n="skip_to_content">Langkau ke kandungan</a>
 
-  <!-- B7. Floating Compact Translucent Navigation Bar -->
-  <div class="nav-wrap">
-    <nav class="floating-nav" aria-label="Navigasi utama">
-      <a href="/" class="brand" aria-current="page">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 64 64" width="28" height="28" fill="none">
-            <defs>
-              <clipPath id="m-logo-clip">
-                <rect x="2" y="2" width="60" height="60" rx="18" ry="18"/>
-              </clipPath>
-            </defs>
-            <rect x="2" y="2" width="60" height="60" rx="18" ry="18" fill="var(--primary-bg)"/>
-            <g clip-path="url(#m-logo-clip)">
-              <path d="M-2 30 C12 30, 18 16, 30 16 C40 16, 46 25, 66 25" stroke="var(--primary-text)" stroke-width="5.2" stroke-linecap="round"/>
-              <path d="M-2 35 C14 35, 20 42, 31 32 C41 22, 48 31, 66 31" stroke="#14b8a6" stroke-width="5.8" stroke-linecap="round"/>
-              <path d="M6 44 C18 44, 24 50, 34 46 C44 42, 49 36, 66 36" stroke="var(--primary-text)" stroke-width="4.8" stroke-linecap="round"/>
-            </g>
-          </svg>
-        </span>
-        <span class="brand-title">Muhisper</span>
-      </a>
-
-      <div class="nav-links">
-        <button id="openHistoryBtn" type="button" class="nav-link">
-          <i class="ph ph-archive" aria-hidden="true"></i>
-          <span data-i18n="nav_history">Sejarah</span>
-        </button>
-
-        <a href="/review" class="nav-link">
-          <i class="ph ph-headphones" aria-hidden="true"></i>
-          <span data-i18n="nav_review">Semak Audio</span>
+  <!-- Flat Header with 3 Navigation Links -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <a href="/" class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="28" height="28" fill="none">
+              <defs>
+                <clipPath id="m-logo-clip">
+                  <rect x="2" y="2" width="60" height="60" rx="18" ry="18"/>
+                </clipPath>
+              </defs>
+              <rect x="2" y="2" width="60" height="60" rx="18" ry="18" fill="var(--primary-bg)"/>
+              <g clip-path="url(#m-logo-clip)">
+                <path d="M-2 30 C12 30, 18 16, 30 16 C40 16, 46 25, 66 25" stroke="var(--primary-text)" stroke-width="5.2" stroke-linecap="round"/>
+                <path d="M-2 35 C14 35, 20 42, 31 32 C41 22, 48 31, 66 31" stroke="#14b8a6" stroke-width="5.8" stroke-linecap="round"/>
+                <path d="M6 44 C18 44, 24 50, 34 46 C44 42, 49 36, 66 36" stroke="var(--primary-text)" stroke-width="4.8" stroke-linecap="round"/>
+              </g>
+            </svg>
+          </span>
+          <span class="brand-title">Muhisper</span>
         </a>
 
-        <span class="nav-divider" aria-hidden="true"></span>
+        <nav class="nav-links" aria-label="Navigasi utama">
+          <a href="/" class="nav-link" aria-current="page" data-i18n="nav_transcribe">Transkripsi</a>
+          <button id="openHistoryBtn" type="button" class="nav-link" data-i18n="nav_history">Sejarah</button>
+          <a href="/review" class="nav-link" data-i18n="nav_review">Semak Audio</a>
+        </nav>
+      </div>
 
-        <button id="uiLangToggleBtn" type="button" class="btn btn-quiet mono" style="font-size: 12px; line-height: 16px; min-width: 36px;" aria-label="Switch UI language to English" title="Switch to English">EN</button>
+      <div class="header-utils">
+        <button id="uiLangToggleBtn" type="button" class="btn btn-quiet" style="font-size: 13px; min-width: 40px;" aria-label="Switch UI language to English" title="Switch to English">EN</button>
 
         <button id="themeToggleBtn" type="button" class="btn btn-quiet btn-icon" title="Tukar tema Cerah / Gelap" aria-label="Tukar tema Cerah atau Gelap">
           <i class="ph ph-moon" aria-hidden="true"></i>
@@ -72,16 +68,15 @@
           <i class="ph ph-sliders-horizontal" aria-hidden="true"></i>
         </button>
       </div>
-    </nav>
-  </div>
+    </div>
+  </header>
 
-  <!-- Centered Single-Column Studio -->
   <main id="main-content" class="studio-shell">
 
-    <!-- B5. Hero Section (max-width 680px, text gradient, meaningful line break) -->
+    <!-- Left-Aligned Direct Hero -->
     <section class="hero-strip" aria-label="Pengenalan dan pilihan model">
-      <h1 class="hero-title" data-i18n-html="hero_main_html">Suara anda,<br>jadi nota tersusun.</h1>
-      <p class="hero-sub" data-i18n="hero_main_sub">Transkripsi Bahasa Melayu, English, dan Manglish sepenuhnya pada komputer anda tanpa menghantar audio ke awan.</p>
+      <h1 class="hero-title" data-i18n-html="hero_main_html">Tukar suara Melayu &amp; Manglish jadi teks</h1>
+      <p class="hero-sub" data-i18n="hero_main_sub">Percuma dan 100% luar talian pada komputer anda.</p>
 
       <div class="hero-controls">
         <select id="modelSelect" class="pill-select model-select" aria-label="Pilih model transkripsi">
@@ -133,7 +128,7 @@
       </div>
     </section>
 
-    <!-- Primary Capture Card -->
+    <!-- Primary Capture Surface (Solid Tinted Panel, No Border) -->
     <section class="studio-card" aria-label="Rakaman dan sumber audio">
       <div class="capture-top">
         <div class="segmented" role="tablist" aria-label="Mod input audio" data-segmented>
@@ -183,7 +178,7 @@
           </div>
 
           <p class="quiet-copy" data-i18n-html="meeting_desc_html">
-            Rakam Zoom, Teams atau Google Meet tanpa bot. Pilih tab panggilan dan tandakan <strong>Share audio</strong>.
+            Rakam panggilan Zoom, Teams atau Meet. Tandakan <strong>Share audio</strong>.
           </p>
 
           <div class="meeting-action-row">
@@ -227,12 +222,12 @@
           </div>
 
           <div id="liveCaptionBox" class="live-caption-box custom-scroll" aria-live="polite">
-            <span class="live-placeholder" data-i18n="live_placeholder">Teks akan muncul secara langsung setiap jeda percakapan.</span>
+            <span class="live-placeholder" data-i18n="live_placeholder">Teks muncul semasa anda bercakap.</span>
           </div>
 
           <div class="live-bottom-row">
             <p class="live-hint" data-i18n-html="live_hint_html">
-              Gunakan <strong>Small v3</strong> atau <strong>Base</strong> untuk respons pantas pada CPU.
+              Gunakan <strong>Small v3</strong> atau <strong>Base</strong> untuk respons pantas.
             </p>
             <button id="liveToggleBtn" type="button" class="btn btn-primary">
               <i class="ph ph-broadcast" aria-hidden="true"></i>
@@ -252,8 +247,8 @@
 
           <div id="filePreview" class="hidden file-preview-box">
             <div class="file-meta-row">
-              <span id="fileName" class="mono file-name">audio.mp3</span>
-              <span id="fileSize" class="mono file-size">1.2 MB</span>
+              <span id="fileName" class="file-name">audio.mp3</span>
+              <span id="fileSize" class="file-size">1.2 MB</span>
             </div>
             <audio id="uploadAudio" controls></audio>
           </div>
@@ -262,13 +257,12 @@
         <!-- SAMPLE PANEL -->
         <div id="panelSample" class="hidden sample-stage" role="tabpanel" aria-labelledby="tabSample">
           <p class="quiet-copy" data-i18n="sample_desc">
-            Rakaman ucapan persidangan rasmi Bahasa Melayu (30 saat) untuk ujian pantas.
+            Sampel ucapan Bahasa Melayu (30 saat) untuk ujian pantas.
           </p>
           <audio id="sampleAudio" controls src="/samples/malaysian_speech_sample.mp3"></audio>
         </div>
       </div>
 
-      <!-- Quiet Action Footer Inside Capture Card -->
       <div class="capture-footer">
         <div class="capture-status-area">
           <div id="transcribingProgress" class="hidden progress-inline" aria-live="polite">
@@ -278,18 +272,18 @@
               <div id="progressBar" class="progress-fill"></div>
             </div>
           </div>
-          <span id="procStats" class="mono proc-stats"></span>
+          <span id="procStats" class="proc-stats"></span>
         </div>
 
         <button id="transcribeBtn" type="button" class="btn btn-primary">
           <i class="ph ph-play" aria-hidden="true"></i>
-          <span class="btn-label-swap" data-i18n="btn_transcribe">Mula Transkripsi</span>
+          <span class="btn-label-swap" data-i18n="btn_transcribe">Transkripsi Audio Sekarang</span>
         </button>
       </div>
     </section>
 
-    <!-- Full-Width Output Sheet -->
-    <section class="studio-card" aria-label="Hasil transkripsi, dokumen dan analitik">
+    <!-- Open-Canvas Output Sheet (Distinct from Capture Panel) -->
+    <section class="output-sheet" aria-label="Hasil transkripsi, dokumen dan analitik">
       <div class="output-header">
         <div class="segmented" role="tablist" aria-label="Bahagian hasil" data-segmented>
           <span class="seg-indicator" aria-hidden="true"></span>
@@ -302,7 +296,7 @@
         </div>
 
         <div id="transcriptHeaderActions" class="action-cluster">
-          <span id="wordCountBadge" class="quiet-meta mono">0 perkataan</span>
+          <span id="wordCountBadge" class="quiet-meta">0 perkataan</span>
           <button id="polishBtn" type="button" class="btn btn-quiet" title="Kemas kini tanda baca dan ejaan" disabled>
             <i class="ph ph-checks" aria-hidden="true"></i>
             <span data-i18n="btn_polish">Baiki</span>
@@ -332,7 +326,7 @@
         <div id="segmentsContainer" class="segments-box custom-scroll">
           <div class="empty-placeholder">
             <p class="empty-title" data-i18n="empty_transcript_title">Belum ada transkripsi</p>
-            <p class="empty-desc" data-i18n="empty_transcript_desc">Rakam suara atau muat naik audio di atas untuk bermula.</p>
+            <p class="empty-desc" data-i18n="empty_transcript_desc">Rakam atau muat naik audio di atas.</p>
           </div>
         </div>
 
@@ -341,7 +335,7 @@
         <div class="output-footer">
           <div class="dataset-meta">
             <span data-i18n="dataset_label">Dataset LoRA</span>
-            <span id="datasetStatsBadge" class="quiet-meta mono">0 klip (0.0 min)</span>
+            <span id="datasetStatsBadge" class="quiet-meta">0 klip (0.0 min)</span>
           </div>
           <div class="action-cluster">
             <button type="button" id="saveDatasetBtn" class="btn btn-quiet">
@@ -378,7 +372,7 @@
             <span id="providerBadge" class="quiet-meta">
               <span id="providerBadgeText" data-i18n="provider_local">Enjin Tempatan</span>
             </span>
-            <span id="docMetaBadge" class="hidden quiet-meta mono"></span>
+            <span id="docMetaBadge" class="hidden quiet-meta"></span>
           </div>
 
           <div class="action-cluster">
@@ -399,7 +393,7 @@
         <div id="docPreviewContainer" class="doc-preview custom-scroll">
           <div class="empty-placeholder">
             <p class="empty-title" data-i18n="empty_doc_title">Dokumen belum dijana</p>
-            <p class="empty-desc" data-i18n="empty_doc_desc">Pilih format di atas dan tekan Jana selepas audio ditranskripsi.</p>
+            <p class="empty-desc" data-i18n="empty_doc_desc">Pilih format dan tekan Jana.</p>
           </div>
         </div>
       </div>
@@ -408,30 +402,30 @@
       <div id="outPanelAnalytics" class="hidden output-panel" role="tabpanel" aria-labelledby="outTabAnalytics">
         <div id="analyticsEmpty" class="empty-placeholder">
           <p class="empty-title" data-i18n="empty_analytics_title">Tiada data analitik lagi</p>
-          <p class="empty-desc" data-i18n="empty_analytics_desc">Analitik penutur, kadar tutur (WPM), dan senarai tindakan akan muncul selepas audio diproses.</p>
+          <p class="empty-desc" data-i18n="empty_analytics_desc">Kadar tutur dan tindakan muncul selepas transkripsi.</p>
         </div>
 
         <div id="analyticsPanel" class="hidden analytics-strip">
           <div class="analytics-summary-grid">
             <div class="metric-item">
               <span class="subtle-label" data-i18n="metric_speakers">Penutur</span>
-              <span id="analyticsSpeakerBadge" class="metric-value mono">1 penutur</span>
+              <span id="analyticsSpeakerBadge" class="metric-value">1 penutur</span>
             </div>
             <div class="metric-item">
               <span class="subtle-label" data-i18n="metric_wpm">Kadar Tutur</span>
-              <span id="kpiWpm" class="metric-value mono">0 WPM</span>
+              <span id="kpiWpm" class="metric-value">0 WPM</span>
             </div>
             <div class="metric-item">
               <span class="subtle-label" data-i18n="metric_words">Perkataan</span>
-              <span id="kpiWords" class="metric-value mono">0</span>
+              <span id="kpiWords" class="metric-value">0</span>
             </div>
             <div class="metric-item">
               <span class="subtle-label" data-i18n="metric_density">Ketumpatan</span>
-              <span id="kpiDensity" class="metric-value mono">0%</span>
+              <span id="kpiDensity" class="metric-value">0%</span>
             </div>
             <div class="metric-item">
               <span class="subtle-label" data-i18n="metric_actions">Tindakan</span>
-              <span id="kpiActions" class="metric-value mono">0</span>
+              <span id="kpiActions" class="metric-value">0</span>
             </div>
           </div>
 
@@ -449,18 +443,14 @@
       </div>
     </section>
 
-    <!-- B11. Mandatory Word-by-Word Scroll Tagline Reveal Section -->
-    <section class="tagline-section" aria-label="Objektif Muhisper">
-      <p id="taglineReveal" class="tagline-reveal" data-i18n="tagline_statement">
-        Setiap mesyuarat dan perbualan tempatan anda kekal peribadi pada komputer sendiri, tanpa bot awan dan tanpa langganan bulanan.
-      </p>
-    </section>
-
   </main>
 
-  <!-- B10. Minimal Footer -->
   <footer class="site-footer">
-    <span data-i18n="footer_privacy">100% pemprosesan audio setempat. Tiada audio dihantar ke pelayan luar.</span>
+    <div class="footer-meta">
+      <span data-i18n="footer_credit">Dibina oleh Muiz</span>
+      <span>&middot;</span>
+      <span data-i18n="footer_privacy">Percuma &middot; 100% luar talian</span>
+    </div>
     <div class="footer-links">
       <a href="/review" data-i18n="nav_review">Semak Audio</a>
       <a href="https://github.com/MuizCode-ops/muhisper" target="_blank" rel="noopener noreferrer">GitHub</a>
@@ -511,7 +501,7 @@
           </div>
           <div class="field-stack">
             <label for="llmModelName" data-i18n="settings_model_name">Nama Model</label>
-            <input type="text" id="llmModelName" class="control-input mono" placeholder="llama3 / mistral / gpt-4o-mini">
+            <input type="text" id="llmModelName" class="control-input" placeholder="llama3 / mistral / gpt-4o-mini">
           </div>
           <div class="field-stack">
             <label for="llmApiKey" data-i18n="settings_api_key_opt">API Key (Pilihan untuk Ollama)</label>
@@ -521,7 +511,7 @@
 
         <div class="device-status-row" id="deviceBadge" aria-live="polite">
           <span id="deviceStatusDot" class="status-dot is-offline" aria-hidden="true"></span>
-          <span><span data-i18n="settings_server_device">Peranti pelayan:</span> <strong id="deviceText" class="mono">CPU</strong></span>
+          <span><span data-i18n="settings_server_device">Peranti pelayan:</span> <strong id="deviceText">CPU</strong></span>
         </div>
       </div>
 
